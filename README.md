@@ -2,6 +2,8 @@
 
 这是一个用 C# / WinForms 从零编写的 Windows XP 风格桌面壳。它不需要虚拟机，直接运行在 Windows 11 桌面上：覆盖并接管任务栏与桌面，提供开始菜单、资源管理器、记事本、计算器、图片查看器、显示属性等一套可实际操作的 XP 界面。
 
+**GitHub 仓库**：[HHY320411/LunaShellXP](https://github.com/HHY320411/LunaShellXP) · **下载**：[最新 Release](https://github.com/HHY320411/LunaShellXP/releases/latest)（也可直接使用仓库中的 `dist/LunaShellXP.exe`）
+
 > **非微软官方软件。** “Windows XP”“Windows”及原版壁纸、图标、开始按钮等素材的知识产权属于 Microsoft。本项目是个人怀旧 / 界面研究性质的 fan project，不是 XP 内核，也不包含或模拟 XP 系统二进制。素材来源与版权说明见下文。
 
 ![LunaShell XP 桌面与开始菜单](docs/screenshots/01-desktop-start-menu.png)
