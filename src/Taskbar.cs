@@ -46,6 +46,52 @@ namespace LunaShell
         // never peek out above the XP bar even while Explorer temporarily raises it.
         private const int BarHeight = 30;
         private readonly int barInset = 18;
+        // Per-row colours measured from the original XP Luna taskbar reference
+        // (cto_Taskbar.jpg, x=150..300 median). Using all 30 rows avoids the washed-out
+        // top rim and too-light bottom edge of the earlier 9-stop approximation.
+        private static readonly Color[] BarRowColors = new Color[]
+        {
+            Color.FromArgb(50, 104, 213), Color.FromArgb(56, 136, 233), Color.FromArgb(72, 147, 230),
+            Color.FromArgb(48, 122, 229), Color.FromArgb(40, 105, 221), Color.FromArgb(35, 94, 214),
+            Color.FromArgb(35, 89, 215), Color.FromArgb(34, 88, 214), Color.FromArgb(33, 87, 213),
+            Color.FromArgb(34, 88, 214), Color.FromArgb(34, 87, 215), Color.FromArgb(34, 89, 215),
+            Color.FromArgb(35, 90, 217), Color.FromArgb(34, 92, 217), Color.FromArgb(35, 93, 219),
+            Color.FromArgb(35, 93, 218), Color.FromArgb(36, 94, 220), Color.FromArgb(35, 93, 219),
+            Color.FromArgb(36, 94, 220), Color.FromArgb(37, 95, 220), Color.FromArgb(38, 96, 221),
+            Color.FromArgb(37, 97, 221), Color.FromArgb(38, 98, 222), Color.FromArgb(38, 97, 223),
+            Color.FromArgb(38, 99, 224), Color.FromArgb(38, 99, 224), Color.FromArgb(37, 97, 221),
+            Color.FromArgb(36, 91, 218), Color.FromArgb(30, 80, 195), Color.FromArgb(25, 64, 165)
+        };
+        private static readonly Color[] TrayRowColors = new Color[]
+        {
+            Color.FromArgb(9, 91, 201), Color.FromArgb(22, 174, 241), Color.FromArgb(26, 185, 243),
+            Color.FromArgb(19, 159, 237), Color.FromArgb(18, 153, 235), Color.FromArgb(18, 144, 231),
+            Color.FromArgb(19, 144, 232), Color.FromArgb(18, 143, 233), Color.FromArgb(18, 145, 233),
+            Color.FromArgb(18, 144, 233), Color.FromArgb(17, 143, 234), Color.FromArgb(18, 143, 233),
+            Color.FromArgb(17, 142, 233), Color.FromArgb(17, 142, 233), Color.FromArgb(15, 141, 233),
+            Color.FromArgb(13, 141, 234), Color.FromArgb(13, 141, 234), Color.FromArgb(13, 141, 234),
+            Color.FromArgb(13, 141, 234), Color.FromArgb(13, 144, 235), Color.FromArgb(13, 147, 237),
+            Color.FromArgb(12, 150, 238), Color.FromArgb(13, 154, 238), Color.FromArgb(13, 157, 240),
+            Color.FromArgb(14, 159, 240), Color.FromArgb(15, 159, 238), Color.FromArgb(17, 156, 235),
+            Color.FromArgb(19, 147, 228), Color.FromArgb(21, 130, 218), Color.FromArgb(9, 91, 201)
+        };
+
+        private static ColorBlend MakeRowBlend(Color[] rows)
+        {
+            int n = rows.Length;
+            ColorBlend cb = new ColorBlend(n + 2);
+            Color[] colors = new Color[n + 2];
+            float[] positions = new float[n + 2];
+            colors[0] = rows[0]; positions[0] = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                colors[i + 1] = rows[i];
+                positions[i + 1] = (i + 0.5f) / n;
+            }
+            colors[n + 1] = rows[n - 1]; positions[n + 1] = 1f;
+            cb.Colors = colors; cb.Positions = positions;
+            return cb;
+        }
 
         public TaskbarForm(ShellController controller)
         {
@@ -154,7 +200,9 @@ namespace LunaShell
 
         private int TrayWidth()
         {
-            return 70 + ClockWidth(clockText.Length == 0 ? CurrentClockText() : clockText);
+            // Original tray is compact (about 90px at 96dpi): expander circle + volume
+            // icon + right-aligned clock, not the oversized 114px cyan block from v1.0.1.
+            return 48 + ClockWidth(clockText.Length == 0 ? CurrentClockText() : clockText);
         }
 
         private int TrayLeft()
@@ -164,7 +212,7 @@ namespace LunaShell
 
         private int ClockLeft()
         {
-            return TrayLeft() + 62;
+            return TrayLeft() + 48;
         }
 
         private int ClockRight()
@@ -185,7 +233,7 @@ namespace LunaShell
         private Rectangle TaskRect(int index)
         {
             int w = ButtonWidth(tasks.Count);
-            return new Rectangle(TaskStart + index * (w + 2), 3, w, ButtonH);
+            return new Rectangle(TaskStart + index * (w + 2), 4, w, ButtonH);
         }
 
         public void RefreshTasks()
@@ -259,9 +307,9 @@ namespace LunaShell
             if (p.X < TaskStart) return;
             if (p.X >= TrayLeft())
             {
-                if (new Rectangle(TrayLeft() + 4, 4, 22, 22).Contains(p)) { zone = 5; return; }
-                if (new Rectangle(TrayLeft() + 27, 4, 22, 22).Contains(p)) { zone = 6; return; }
-                if (p.X >= ClockLeft() - 2) { zone = 7; return; }
+                if (new Rectangle(TrayLeft() + 3, 3, 23, 24).Contains(p)) { zone = 5; return; }
+                if (new Rectangle(TrayLeft() + 24, 3, 22, 24).Contains(p)) { zone = 6; return; }
+                if (p.X >= ClockLeft() - 1) { zone = 7; return; }
                 zone = 8; return;
             }
             int bw = ButtonWidth(tasks.Count);
@@ -336,7 +384,7 @@ namespace LunaShell
             }
             else if (zone == 5)
             {
-                shell.ShowAbout(this);
+                shell.ShowXpNotice("通知区域", "隐藏的图标：\r\n• 音量\r\n\r\nWindows 11 的网络、电源、输入法等系统托盘图标在 XP 接管模式下被屏蔽。\r\n按 Ctrl+Alt+Q 返回 Windows 11 后可查看完整的现代托盘。", this);
             }
             else if (zone == 6)
             {
@@ -488,15 +536,11 @@ namespace LunaShell
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // Authentic XP Luna taskbar gradient: overall #245EDC blue with a bright top rim
             // and deep #1941A5 bottom edge (pixel colors sampled from the original XP taskbar).
-            using (LinearGradientBrush tb = new LinearGradientBrush(new Rectangle(0, 0, Width, BarHeight + 1), Color.FromArgb(56, 136, 233), Color.FromArgb(25, 65, 165), LinearGradientMode.Vertical))
+            using (LinearGradientBrush tb = new LinearGradientBrush(new Rectangle(0, 0, Width, BarHeight + 1), BarRowColors[0], BarRowColors[BarRowColors.Length - 1], LinearGradientMode.Vertical))
             {
-                ColorBlend cb = new ColorBlend(9);
-                cb.Colors = new Color[] { Color.FromArgb(56, 136, 233), Color.FromArgb(73, 147, 230), Color.FromArgb(48, 123, 229), Color.FromArgb(39, 101, 220), Color.FromArgb(34, 87, 213), Color.FromArgb(36, 94, 220), Color.FromArgb(38, 99, 224), Color.FromArgb(30, 80, 196), Color.FromArgb(25, 65, 165) };
-                cb.Positions = new float[] { 0f, 0.06f, 0.12f, 0.18f, 0.27f, 0.52f, 0.83f, 0.94f, 1f };
-                tb.InterpolationColors = cb;
+                tb.InterpolationColors = MakeRowBlend(BarRowColors);
                 g.FillRectangle(tb, 0, 0, Width, BarHeight);
             }
-            using (Pen topLine = new Pen(Color.FromArgb(95, 176, 225, 255))) g.DrawLine(topLine, StartW, 1, Width, 1);
 
             // task buttons
             int bw = ButtonWidth(tasks.Count);
@@ -511,18 +555,26 @@ namespace LunaShell
                 Color top, mid, bottom, border;
                 if (pressed)
                 {
-                    top = hot ? Color.FromArgb(31, 86, 190) : Color.FromArgb(29, 77, 172);
-                    mid = Color.FromArgb(27, 71, 163);
-                    bottom = Color.FromArgb(22, 58, 142);
-                    border = Color.FromArgb(16, 47, 126);
+                    // Measured from the original pressed task button (Remote Desktop):
+                    // top rim #1E64D3 → sunken body #1A50B8 → #1F55B8 bottom.
+                    top = hot ? Color.FromArgb(36, 106, 220) : Color.FromArgb(30, 100, 211);
+                    mid = Color.FromArgb(26, 81, 188);
+                    bottom = Color.FromArgb(31, 85, 184);
+                    border = Color.FromArgb(12, 60, 169);
                 }
                 else if (hot)
                 {
-                    top = Color.FromArgb(86, 155, 247); mid = Color.FromArgb(54, 121, 233); bottom = Color.FromArgb(38, 100, 216); border = Color.FromArgb(28, 82, 190);
+                    top = Color.FromArgb(93, 163, 250); mid = Color.FromArgb(70, 137, 246); bottom = Color.FromArgb(62, 132, 244); border = Color.FromArgb(38, 89, 190);
                 }
                 else
                 {
-                    top = Color.FromArgb(62, 136, 242); mid = Color.FromArgb(40, 104, 221); bottom = Color.FromArgb(34, 86, 199); border = Color.FromArgb(27, 75, 181);
+                    // Original normal task buttons are a mostly uniform bright blue
+                    // (#4D8BF1 at the rim → #3A80F4 body → #3980F4 bottom), not the
+                    // dark-to-light gradient used before.
+                    top = Color.FromArgb(77, 139, 241);
+                    mid = Color.FromArgb(59, 129, 244);
+                    bottom = Color.FromArgb(57, 128, 244);
+                    border = Color.FromArgb(38, 83, 186);
                 }
                 using (GraphicsPath p = Theme.RoundRect(new RectangleF(tr.X, tr.Y, tr.Width - 1, tr.Height), 3f))
                 {
@@ -537,12 +589,12 @@ namespace LunaShell
                     using (Pen bp = new Pen(border)) g.DrawPath(bp, p);
                     if (!pressed)
                     {
-                        using (Pen gl = new Pen(Color.FromArgb(70, 255, 255, 255))) g.DrawLine(gl, 4, 2, tr.Width - 5, 2);
+                        using (Pen gl = new Pen(Color.FromArgb(55, 255, 255, 255))) g.DrawLine(gl, tr.X + 4, tr.Y + 1, tr.X + tr.Width - 5, tr.Y + 1);
                     }
                 }
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.DrawImage(t.Icon, new Rectangle(tr.X + 7, tr.Y + 4, 16, 16));
-                Rectangle textRect = new Rectangle(tr.X + 28, tr.Y + 2, Math.Max(10, tr.Width - 34), tr.Height - 3);
+                Rectangle textRect = new Rectangle(tr.X + 28, tr.Y, Math.Max(10, tr.Width - 34), tr.Height);
                 using (StringFormat sf = new StringFormat())
                 using (SolidBrush shadow = new SolidBrush(Color.FromArgb(100, 0, 22, 90)))
                 using (SolidBrush text = new SolidBrush(Color.White))
@@ -606,29 +658,43 @@ namespace LunaShell
         private void DrawTray(Graphics g)
         {
             int left = TrayLeft();
-            int cw = ClockWidth(clockText);
-            // XP notification area: brighter cyan-blue gradient than the rest of the taskbar.
-            using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(left, 0, Width - left + 1, BarHeight + 1), Color.FromArgb(25, 185, 243), Color.FromArgb(9, 91, 201), LinearGradientMode.Vertical))
+            // XP notification area: exact 30-row cyan gradient sampled from the original
+            // Luna taskbar references (bright rim, darker mid band, light lower swell).
+            using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(left, 0, Width - left + 1, BarHeight + 1), TrayRowColors[0], TrayRowColors[TrayRowColors.Length - 1], LinearGradientMode.Vertical))
             {
-                ColorBlend cb = new ColorBlend(6);
-                cb.Colors = new Color[] { Color.FromArgb(22, 173, 240), Color.FromArgb(25, 185, 243), Color.FromArgb(15, 142, 234), Color.FromArgb(13, 154, 239), Color.FromArgb(17, 157, 234), Color.FromArgb(9, 91, 201) };
-                cb.Positions = new float[] { 0f, 0.05f, 0.25f, 0.68f, 0.86f, 1f };
-                b.InterpolationColors = cb;
+                b.InterpolationColors = MakeRowBlend(TrayRowColors);
                 g.FillRectangle(b, left, 0, Width - left, BarHeight);
             }
-            using (Pen sep = new Pen(Color.FromArgb(8, 56, 158))) g.DrawLine(sep, left, 1, left, BarHeight - 2);
-            using (Pen sepHi = new Pen(Color.FromArgb(85, 123, 213, 255))) g.DrawLine(sepHi, left + 1, 1, left + 1, BarHeight - 2);
-            using (Pen top = new Pen(Color.FromArgb(95, 190, 236, 255))) g.DrawLine(top, left + 2, 1, Width, 1);
             // hover backgrounds
-            if (hoverZone == 5 || pressedZone == 5) DrawTrayHover(g, new Rectangle(left + 4, 4, 22, 22));
-            if (hoverZone == 6 || pressedZone == 6) DrawTrayHover(g, new Rectangle(left + 27, 4, 22, 22));
+            if (hoverZone == 5 || pressedZone == 5) DrawTrayHover(g, new Rectangle(left + 3, 3, 22, 24));
+            if (hoverZone == 6 || pressedZone == 6) DrawTrayHover(g, new Rectangle(left + 24, 4, 22, 22));
             if (hoverZone == 7 || pressedZone == 7) DrawTrayHover(g, new Rectangle(ClockLeft() - 3, 3, ClockRight() - ClockLeft() + 5, 24));
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            Image logo = XpAssets.Get("start-logo.png");
-            if (logo != null) g.DrawImage(logo, new Rectangle(left + 7, 8, 17, 14));
-            else g.DrawImage(XpIcons.Get(IconKind.WindowsFlag, 16), new Rectangle(left + 7, 7, 16, 16));
-            g.DrawImage(XpIcons.Get(IconKind.Volume, 16), new Rectangle(left + 30, 7, 16, 16));
+            // Classic cream notification-area expander: blue glossy circle with a white «.
+            Rectangle circle = new Rectangle(left + 4, 5, 19, 19);
+            using (GraphicsPath cp = new GraphicsPath())
+            {
+                cp.AddEllipse(circle);
+                using (LinearGradientBrush cb = new LinearGradientBrush(new Rectangle(circle.X, circle.Y, circle.Width, circle.Height + 1), Color.FromArgb(112, 211, 255), Color.FromArgb(9, 104, 219), LinearGradientMode.Vertical))
+                {
+                    ColorBlend cbld = new ColorBlend(3);
+                    cbld.Colors = new Color[] { Color.FromArgb(116, 215, 255), Color.FromArgb(34, 155, 244), Color.FromArgb(7, 96, 211) };
+                    cbld.Positions = new float[] { 0f, 0.48f, 1f };
+                    cb.InterpolationColors = cbld;
+                    g.FillPath(cb, cp);
+                }
+                using (Pen bp = new Pen(Color.FromArgb(10, 73, 164), 1.15f)) g.DrawPath(bp, cp);
+                using (Pen shine = new Pen(Color.FromArgb(120, 255, 255, 255), 1f)) g.DrawArc(shine, circle.X + 2, circle.Y + 1, circle.Width - 4, circle.Height - 3, 195, 75);
+            }
+            using (Pen arrow = new Pen(Color.White, 2.1f))
+            {
+                arrow.StartCap = LineCap.Round; arrow.EndCap = LineCap.Round; arrow.LineJoin = LineJoin.Round;
+                float cx = circle.X + 10.5f, cy = circle.Y + circle.Height / 2f;
+                g.DrawLines(arrow, new PointF[] { new PointF(cx + 2f, cy - 4f), new PointF(cx - 2f, cy), new PointF(cx + 2f, cy + 4f) });
+            }
+            // Authentic XP speaker notification icon (shell32 resource 277).
+            g.DrawImage(XpIcons.Get(IconKind.Volume, 16), new Rectangle(left + 27, 7, 16, 16));
             // clock
             using (StringFormat sf = new StringFormat())
             using (SolidBrush text = new SolidBrush(Color.White))
@@ -637,9 +703,10 @@ namespace LunaShell
                 sf.Alignment = StringAlignment.Far;
                 sf.LineAlignment = StringAlignment.Center;
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-                RectangleF cr = new RectangleF(left + 61, 0, Width - left - 61 - 8, BarHeight);
-                g.DrawString(clockText, Theme.FontClock, sh, new RectangleF(cr.X + 1, cr.Y + 1, cr.Width, cr.Height), sf);
-                g.DrawString(clockText, Theme.FontClock, text, cr, sf);
+                RectangleF cr = new RectangleF(left + 48, 0, Width - left - 48 - 8, BarHeight);
+                string clock = clockText.Length == 0 ? CurrentClockText() : clockText;
+                g.DrawString(clock, Theme.FontClock, sh, new RectangleF(cr.X + 1, cr.Y + 1, cr.Width, cr.Height), sf);
+                g.DrawString(clock, Theme.FontClock, text, cr, sf);
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -933,7 +933,7 @@ namespace LunaShell
             AddButton(ExplorerToolbarAction.Forward, ref x, 78, "前进", IconKind.Forward, CanForward);
             AddButton(ExplorerToolbarAction.Up, ref x, 38, "", IconKind.FolderUp, CanUp);
             x += 4;
-            AddButton(ExplorerToolbarAction.Search, ref x, 80, "搜索", IconKind.Search, true);
+            AddButton(ExplorerToolbarAction.Search, ref x, 80, "搜索", IconKind.SearchFolder, true);
             AddButton(ExplorerToolbarAction.Folders, ref x, 82, "文件夹", IconKind.Folders, true);
             x += 4;
             AddButton(ExplorerToolbarAction.View, ref x, 48, "", IconKind.View, true);
@@ -967,7 +967,7 @@ namespace LunaShell
                 HotButton b = buttons[i];
                 string label = b.Action == ExplorerToolbarAction.Back ? "后退" : b.Action == ExplorerToolbarAction.Forward ? "前进" : b.Action == ExplorerToolbarAction.Search ? "搜索" : b.Action == ExplorerToolbarAction.Folders ? "文件夹" : string.Empty;
                 bool dropdown = b.Action == ExplorerToolbarAction.Back || b.Action == ExplorerToolbarAction.Forward || b.Action == ExplorerToolbarAction.View;
-                IconKind ik = b.Action == ExplorerToolbarAction.Back ? IconKind.Back : b.Action == ExplorerToolbarAction.Forward ? IconKind.Forward : b.Action == ExplorerToolbarAction.Up ? IconKind.FolderUp : b.Action == ExplorerToolbarAction.Search ? IconKind.Search : b.Action == ExplorerToolbarAction.Folders ? IconKind.Folders : IconKind.View;
+                IconKind ik = b.Action == ExplorerToolbarAction.Back ? IconKind.Back : b.Action == ExplorerToolbarAction.Forward ? IconKind.Forward : b.Action == ExplorerToolbarAction.Up ? IconKind.FolderUp : b.Action == ExplorerToolbarAction.Search ? IconKind.SearchFolder : b.Action == ExplorerToolbarAction.Folders ? IconKind.Folders : IconKind.View;
                 bool hot = hasHover && hoverAction == b.Action && b.Enabled;
                 bool pressed = hasPressed && pressedAction == b.Action && b.Enabled;
                 if (hot)

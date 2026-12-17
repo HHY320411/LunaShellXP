@@ -217,7 +217,7 @@ namespace LunaShell
             DialogPaint.Text(g, "关闭计算机", Theme.FontBigTitle, Color.White, 0, 13, Body.Width, 24, StringAlignment.Center, StringAlignment.Center);
             DialogPaint.Text(g, "选择要执行的操作", Theme.FontUi, Color.FromArgb(215, 232, 247, 255), 0, 38, Body.Width, 18, StringAlignment.Center, StringAlignment.Center);
             string[] labels = new string[] { "切换用户", "关闭计算机", "重新启动" };
-            string[] subs = new string[] { "返回 Windows 11 桌面", "退出 LunaShell XP 外壳", "重新启动 XP 桌面外壳" };
+            string[] subs = new string[] { "返回 Windows 11", "退出 LunaShell", "重启 LunaShell" };
             IconKind[] icons = new IconKind[] { IconKind.Logoff, IconKind.Power, IconKind.Undo };
             for (int i = 0; i < 3; i++)
             {
@@ -289,7 +289,7 @@ namespace LunaShell
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.DrawImage(XpIcons.Get(IconKind.WindowsFlag, 54), 20, 19, 54, 54);
             DialogPaint.Text(g, "LunaShell XP", Theme.FontBigTitle, Color.White, 88, 15, Body.Width - 110, 32, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "Windows XP 经典桌面外壳  ·  版本 1.0.1", Theme.FontUi, Color.FromArgb(230, 235, 246, 255), 90, 52, Body.Width - 110, 22, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "Windows XP 经典桌面外壳  ·  版本 1.0.2", Theme.FontUi, Color.FromArgb(230, 235, 246, 255), 90, 52, Body.Width - 110, 22, StringAlignment.Near, StringAlignment.Center);
 
             DialogPaint.Text(g, "把 Windows 11 的桌面、任务栏和文件管理体验，重新带回 Windows XP Luna 的经典年代。", Theme.FontUi, Theme.ControlText, 24, 108, Body.Width - 48, 36, StringAlignment.Near, StringAlignment.Near);
 
@@ -301,7 +301,7 @@ namespace LunaShell
             string[] leftLines = new string[] {
                 "操作系统:  Windows 11 (64 位)",
                 "版本:  " + Environment.OSVersion.Version.ToString(),
-                "外壳版本:  LunaShell XP 1.0.1",
+                "外壳版本:  LunaShell XP 1.0.2",
                 "运行环境:  .NET Framework 4.8",
                 "屏幕分辨率:  " + Screen.PrimaryScreen.Bounds.Width + " × " + Screen.PrimaryScreen.Bounds.Height,
                 "主题:  Windows XP Luna 蓝",
@@ -318,7 +318,7 @@ namespace LunaShell
             Rectangle rightBody = new Rectangle(266, 174, 242, 176);
             DrawCard(g, rightHead, rightBody, "键盘快捷键");
             string[,] keys = new string[,] {
-                { "Ctrl + Alt + Q", "返回 / 恢复 Windows 11" }, { "Win", "打开或关闭开始菜单" }, { "Win + E", "打开资源管理器" },
+                { "Ctrl + Alt + Q", "返回 Windows 11" }, { "Win", "打开或关闭开始菜单" }, { "Win + E", "打开资源管理器" },
                 { "Win + D", "显示桌面" }, { "Win + R", "打开“运行”" }, { "Win + F", "搜索文件" }, { "Alt + F4", "关闭当前窗口" } };
             float ry = 185;
             for (int i = 0; i < keys.GetLength(0); i++)
@@ -331,7 +331,7 @@ namespace LunaShell
 
             DialogPaint.Wrap(g, "组件：Luna 任务栏与开始菜单 · 资源管理器 · 记事本 · 图片查看器 · 计算器 · 控制面板 · 显示属性 · 帮助和支持", Theme.FontSmall, Color.FromArgb(57, 66, 81), 24, 366, Body.Width - 48, 36);
             using (Pen sep = new Pen(Color.FromArgb(203, 209, 220))) g.DrawLine(sep, 24, 408, Body.Width - 24, 408);
-            DialogPaint.Wrap(g, "本软件为原创复古桌面外壳，与 Microsoft Corporation 无关联，不包含 Windows XP 的系统文件或 Microsoft 图标。Windows XP 是 Microsoft 的商标。", Theme.FontSmall, Color.FromArgb(105, 111, 122), 24, 415, Body.Width - 130, 40);
+            DialogPaint.Wrap(g, "本软件为原创复古桌面外壳，与 Microsoft 无关联；不包含 Windows XP 系统文件或 Microsoft 图标。Windows XP 为 Microsoft 商标。", Theme.FontSmall, Color.FromArgb(105, 111, 122), 24, 415, Body.Width - 130, 40);
         }
 
         private static void DrawCard(Graphics g, Rectangle head, Rectangle bodyRect, string title)
@@ -454,7 +454,7 @@ namespace LunaShell
                 "- 该脚本先通过内部退出事件请求 LunaShell XP 正常退出；若 5 秒内没有响应，会结束 LunaShellXP.exe，并按 Windows 11 真实任务栏的位置恢复工作区与任务栏。",
                 "- 也可以在命令行执行 dist\\LunaShellXP.exe --restore-windows11，作用相同。"));
             topics.Add(new HelpTopic("关于本软件", IconKind.WindowsFlag,
-                "##LunaShell XP 1.0.1",
+                "##LunaShell XP 1.0.2",
                 "一个使用 C# 和 .NET Framework 4.8 编写的 Windows XP Luna 风格桌面外壳，无需安装、无需管理员权限，也不依赖网络。",
                 "- 核心：桌面接管、任务栏、开始菜单、Luna 窗口与菜单控件。",
                 "- 应用：Windows 资源管理器、记事本、图片查看器、计算器、搜索、运行、显示属性、系统属性、日期和时间、帮助和支持。",
@@ -614,7 +614,7 @@ namespace LunaShell
             int x = 122, y = 54;
             DialogPaint.Text(g, "系统:", Theme.FontUiBold, Theme.ControlText, x, y, 80, 20, StringAlignment.Near, StringAlignment.Center);
             DialogPaint.Text(g, "Microsoft Windows 11 家庭中文版", Theme.FontUi, Theme.ControlText, x, y + 18, 312, 20, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "版本 " + Environment.OSVersion.Version.ToString() + "  ·  LunaShell XP 1.0.1", Theme.FontUi, Theme.ControlText, x, y + 37, 320, 20, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "版本 " + Environment.OSVersion.Version.ToString() + "  ·  LunaShell XP 1.0.2", Theme.FontUi, Theme.ControlText, x, y + 37, 320, 20, StringAlignment.Near, StringAlignment.Center);
             DialogPaint.Text(g, "LunaShell XP 经典桌面外壳正在运行。", Theme.FontUi, Theme.ControlText, x, y + 57, 320, 20, StringAlignment.Near, StringAlignment.Center);
             using (Pen sep = new Pen(Color.FromArgb(198, 195, 182))) g.DrawLine(sep, 38, 138, 438, 138);
             DialogPaint.Text(g, "注册到:", Theme.FontUiBold, Theme.ControlText, 38, 150, 80, 20, StringAlignment.Near, StringAlignment.Center);
@@ -750,7 +750,7 @@ namespace LunaShell
             DateTimeFormatInfo dfi = CultureInfo.GetCultureInfo("zh-CN").DateTimeFormat;
             DialogPaint.Text(g, now.ToString("yyyy年M月d日") + "  " + dfi.GetDayName(now.DayOfWeek), Theme.FontUiBold, Theme.ControlText, x, 128, 244, 22, StringAlignment.Near, StringAlignment.Center);
             DialogPaint.Text(g, "时区: 中国标准时间 (UTC+08:00)", Theme.FontSmall, Color.FromArgb(75, 84, 100), x, 153, 244, 18, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "系统时间由 Windows 11 提供，本窗口仅用于查看。", Theme.FontSmall, Color.FromArgb(118, 124, 136), x, 173, 244, 18, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "系统时间由 Windows 11 提供，只读显示。", Theme.FontSmall, Color.FromArgb(118, 124, 136), x, 173, 244, 18, StringAlignment.Near, StringAlignment.Center);
 
             Rectangle cal = new Rectangle(14, 214, w - 28, 196);
             using (GraphicsPath p = Theme.RoundRect(new RectangleF(cal.X, cal.Y, cal.Width, cal.Height), 5f))
@@ -790,7 +790,7 @@ namespace LunaShell
                 Color dc = isToday ? Color.White : (col == 0 || col == 6 ? Color.FromArgb(170, 67, 54) : Theme.ControlText);
                 DialogPaint.Text(g, d.ToString(), isToday ? Theme.FontUiBold : Theme.FontUi, dc, dr.X, dr.Y, dr.Width, dr.Height, StringAlignment.Center, StringAlignment.Center);
             }
-            DialogPaint.Text(g, "LunaShell XP 不会更改 Windows 系统时间。", Theme.FontSmall, Color.FromArgb(118, 124, 136), 20, Body.Height - 94, 390, 18, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "LunaShell XP 不会更改 Windows 系统时间。", Theme.FontSmall, Color.FromArgb(118, 124, 136), 20, Body.Height - 88, 390, 18, StringAlignment.Near, StringAlignment.Center);
         }
 
         private static void DrawClockFace(Graphics g, Rectangle r, DateTime now)

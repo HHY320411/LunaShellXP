@@ -12,7 +12,8 @@ namespace LunaShell
         Network, RecycleBin, RecycleBinFull, InternetExplorer, Notepad, Paint, Calculator, MediaPlayer,
         Help, Search, Run, ControlPanel, Display, User, Power, Logoff, Drive, CdDrive, NetworkDrive,
         TextFile, ImageFile, GenericFile, ExeFile, Shortcut, Volume, Window, Shield, Desktop, Clock,
-        Font, Back, Forward, Up, Folders, View, Delete, Undo, Properties, NetworkPlaces, Copy, Cut, Paste, Printer
+        Font, Back, Forward, Up, Folders, View, Delete, Undo, Properties, NetworkPlaces, Copy, Cut, Paste, Printer,
+        SearchFolder, RecentDocuments, UserAccounts, AddRemove, NetworkConnections
     }
 
     internal static class XpIcons
@@ -74,13 +75,33 @@ namespace LunaShell
                 case IconKind.ControlPanel: shell = "control-panel"; break;
                 case IconKind.RecycleBin: shell = "recycle-bin-empty"; break;
                 case IconKind.RecycleBinFull: shell = "recycle-bin-full"; break;
+                case IconKind.MyPictures: shell = "my-pictures"; break;
+                case IconKind.MyMusic: shell = "my-music"; break;
+                case IconKind.Help: shell = "help"; break;
+                case IconKind.Search: shell = "search"; break;
+                case IconKind.SearchFolder: shell = "search-folder"; break;
+                case IconKind.RecentDocuments: shell = "recent-documents"; break;
+                case IconKind.Run: shell = "run"; break;
+                case IconKind.Printer: shell = "printer"; break;
+                case IconKind.Display: shell = "display"; break;
+                case IconKind.UserAccounts: shell = "user"; break;
+                case IconKind.Power: shell = "power"; break;
+                case IconKind.Volume: shell = "volume"; break;
+                case IconKind.Clock: shell = "clock"; break;
+                case IconKind.Font: shell = "font"; break;
+                case IconKind.FolderUp: shell = "folder-up"; break;
+                case IconKind.Folders: shell = "folders"; break;
+                case IconKind.View: shell = "view"; break;
+                case IconKind.NetworkPlaces: shell = "network-places"; break;
+                case IconKind.NetworkConnections: shell = "network"; break;
+                case IconKind.AddRemove: shell = "add-remove"; break;
+                case IconKind.Properties: shell = "properties"; break;
+                case IconKind.Delete: shell = "delete"; break;
                 case IconKind.InternetExplorer: app = "internet-explorer.png"; break;
                 case IconKind.Notepad: app = "notepad.png"; break;
                 case IconKind.Paint: app = "paint.png"; break;
                 case IconKind.Calculator: app = "calculator.png"; break;
                 case IconKind.MediaPlayer: app = "media-player.png"; break;
-                case IconKind.Network:
-                case IconKind.NetworkPlaces: app = "my-network-places.png"; break;
             }
             if (app != null) return XpAssets.GetSized("icons/" + app, size, size);
             if (shell == null) return null;

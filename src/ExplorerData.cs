@@ -265,8 +265,8 @@ namespace LunaShell
             });
             AddApplet(list, "声音和音频设备", "更改音量、声音方案和音频设备", IconKind.Volume, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("声音和音频设备", "XP 接管模式已屏蔽 Windows 11 的现代声音设置。\r\n\r\n音量图标位于 XP 任务栏通知区域；音频设备由 Windows 11 驱动提供。\r\n按 Ctrl+Alt+Q 返回 Windows 11 后可调整更多声音选项。", f); });
             AddApplet(list, "Internet 选项", "设置 Internet 连接、主页和浏览历史", IconKind.InternetExplorer, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("Internet 选项", "XP 接管模式不打开 Windows 11 的现代 Internet 设置。\r\n\r\nInternet Explorer 入口使用系统默认浏览器；按 Ctrl+Alt+Q 返回 Windows 11 后可修改浏览器与网络设置。", f); });
-            AddApplet(list, "添加或删除程序", "添加、更改或删除程序和 Windows 功能", IconKind.ControlPanel, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("添加或删除程序", "XP 接管模式已屏蔽 Windows 11 的“应用和功能”设置。\r\n\r\n安装、卸载程序和管理 Windows 功能需要返回 Windows 11 后操作。按 Ctrl+Alt+Q 可立即返回。", f); });
-            AddApplet(list, "用户账户", "更改账户设置和用户权限", IconKind.User, delegate(XpExplorerForm f)
+            AddApplet(list, "添加或删除程序", "添加、更改或删除程序和 Windows 功能", IconKind.AddRemove, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("添加或删除程序", "XP 接管模式已屏蔽 Windows 11 的“应用和功能”设置。\r\n\r\n安装、卸载程序和管理 Windows 功能需要返回 Windows 11 后操作。按 Ctrl+Alt+Q 可立即返回。", f); });
+            AddApplet(list, "用户账户", "更改账户设置和用户权限", IconKind.UserAccounts, delegate(XpExplorerForm f)
             {
                 Core.Shell.ShowXpNotice("用户账户", "XP 接管模式已屏蔽 Windows 11 的用户账户设置。\r\n\r\n账户、权限和登录方式仍由 Windows 11 管理；按 Ctrl+Alt+Q 返回 Windows 11 后可进行修改。", f);
             });

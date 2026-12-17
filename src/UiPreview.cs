@@ -62,6 +62,10 @@ namespace LunaShell
             {
                 using (Bitmap bmp = RenderForm(exp)) Save(bmp, Path.Combine(outputDir, "04-explorer-files.png"));
             }
+            using (XpExplorerForm exp = new XpExplorerForm(SpecialLocation.ControlPanel))
+            {
+                using (Bitmap bmp = RenderForm(exp)) Save(bmp, Path.Combine(outputDir, "03c-explorer-controlpanel.png"));
+            }
 
             // Notepad with a loaded UTF-8 sample
             string sample = Path.Combine(outputDir, "_sample-note.txt");

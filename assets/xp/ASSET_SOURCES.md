@@ -9,10 +9,20 @@ and are **not** licensed under the MIT License that covers the C# source.
 - `bliss.jpg` — 4510×3627 Bliss image; `bliss.png` — 800×600 fallback.
 - `start-button-sprite.png` — 99×99 strip of three 99×33 Luna Start-button
   background states (normal / hover / pressed), without text or flag.
-- `start-logo.png` — 25×20 Windows flag used by the Start button and taskbar.
+- `start-logo.png` — 25×20 Windows flag used by the Start button.
 - `icons/xp-*.png` — original XP shell/desktop icons at 16 / 32 / 48 px:
   my-computer, my-documents, folder, folder-open, hard-drive, cd-drive,
   network-drive, control-panel, recycle-bin-empty/full.
+- `icons/xp-*.png` — 22 additional authentic XP `shell32.dll` icon groups
+  exported from the ICO resources in `bartekl1/windows-ui-assets`
+  (`Icons/Windows XP/ico/shell32.dll/`). Resource number → bundled name:
+  236→my-pictures, 237→my-music, 21→recent-documents, 24→help, 23→search,
+  25→run, 17→printer, 270→display, 220→user (User Accounts), 28→power,
+  277→volume, 276→clock, 39→font, 175→folders, 256→folder-up,
+  46→search-folder, 184→view, 18→network-places, 19→network (Network
+  Connections), 166→add-remove,
+  35→properties, 240→delete. Frames are stored at native 16/32/48 sizes
+  when present; otherwise the largest original frame was resized.
 - `icons/*.png` — application artwork used for Start-menu / Explorer icons:
   calculator, control-panel, internet-explorer, media-player,
   my-network-places, notepad, paint.

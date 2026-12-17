@@ -28,7 +28,7 @@ namespace LunaShell
 
         private static readonly int[] RightY = new int[] { 68, 92, 116, 140, 164, 197, 221, 245, 278, 302, 326 };
         private static readonly string[] RightText = new string[] { "我的文档", "我最近的文档", "我的图片", "我的音乐", "我的电脑", "控制面板", "网络连接", "打印机和传真", "帮助和支持", "搜索", "运行..." };
-        private static readonly IconKind[] RightIcons = new IconKind[] { IconKind.MyDocuments, IconKind.FolderOpen, IconKind.MyPictures, IconKind.MyMusic, IconKind.Computer, IconKind.ControlPanel, IconKind.Network, IconKind.Printer, IconKind.Help, IconKind.Search, IconKind.Run };
+        private static readonly IconKind[] RightIcons = new IconKind[] { IconKind.MyDocuments, IconKind.RecentDocuments, IconKind.MyPictures, IconKind.MyMusic, IconKind.Computer, IconKind.ControlPanel, IconKind.NetworkConnections, IconKind.Printer, IconKind.Help, IconKind.Search, IconKind.Run };
         private static readonly bool[] RightBold = new bool[] { true, true, true, true, true, true, false, false, true, false, false };
         private static readonly bool[] RightArrow = new bool[] { false, true, false, false, false, false, true, false, false, false, false };
         private static readonly string[] RecentText = new string[] { "我的电脑", "画图", "计算器", "命令提示符", "帮助和支持" };
