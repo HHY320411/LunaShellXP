@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 
 namespace LunaShell
@@ -15,6 +16,8 @@ namespace LunaShell
     {
         private const int WM_CLOSE = 0x0010;
         private static DateTime lastSettingsRedirect = DateTime.MinValue;
+        private static DateTime lastCacheReset = DateTime.UtcNow;
+        private static readonly Dictionary<int, string> ProcessNameCache = new Dictionary<int, string>();
         private static readonly string[] ShellUiProcesses = new string[]
         {
             "startmenuexperiencehost", "searchhost", "searchapp",
@@ -23,8 +26,28 @@ namespace LunaShell
 
         private static string ProcessName(uint pid)
         {
-            try { return Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); }
-            catch { return string.Empty; }
+            // Process.GetProcessById is unexpectedly expensive when called for every
+            // visible top-level window several times a second. Process names are stable
+            // for a given PID, so remember them and only reset the small cache periodically.
+            int key = (int)pid;
+            lock (ProcessNameCache)
+            {
+                string cached;
+                if (ProcessNameCache.TryGetValue(key, out cached)) return cached;
+            }
+            string name = string.Empty;
+            try { name = Process.GetProcessById(key).ProcessName.ToLowerInvariant(); }
+            catch { }
+            lock (ProcessNameCache)
+            {
+                if (ProcessNameCache.Count > 512 || (DateTime.UtcNow - lastCacheReset).TotalSeconds > 30)
+                {
+                    ProcessNameCache.Clear();
+                    lastCacheReset = DateTime.UtcNow;
+                }
+                ProcessNameCache[key] = name;
+            }
+            return name;
         }
 
         private static bool IsSettingsWindow(string title)
@@ -54,6 +77,10 @@ namespace LunaShell
                         Native.ShowWindowAsync(h, Native.SW_HIDE);
                         return true;
                     }
+                    // Zero-sized UWP/explorer host windows cannot disturb the user. Skip them
+                    // before any process lookup, title read or window call.
+                    Native.RECT wr;
+                    if (Native.GetWindowRect(h, out wr) && (wr.Width <= 2 || wr.Height <= 2)) return true;
                     string proc = ProcessName(pid);
                     string title = Native.GetWindowTitle(h);
                     if (proc == "systemsettings" || (cls == "ApplicationFrameWindow" && IsSettingsWindow(title)))

@@ -421,6 +421,10 @@ namespace LunaShell
             // for the whole active session. The 48px topmost cover below is still kept in
             // place so explorer restarts / delayed taskbar reveals cannot leak through.
             Windows11Recovery.SuppressWindows11Taskbar();
+            // Hidden taskbar = no z-order competition at all. Walking the top-level window
+            // chain (~400 windows here) every 120ms is pure CPU burn and was making all
+            // redraws/video stutter. Only pay for z-order work if Explorer re-showed the tray.
+            if (!Native.IsWindowVisible(Native.FindWindow("Shell_TrayWnd", null))) return;
             // Keep our topmost XP bar + wallpaper collar above the Windows 11 taskbar.
             // Avoid disturbing our own open popup menus / start menu / balloon, which are
             // topmost windows as well and must remain above the taskbar.
