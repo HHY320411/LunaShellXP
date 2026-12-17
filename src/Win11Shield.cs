@@ -1,0 +1,106 @@
+using System;
+using System.Diagnostics;
+
+namespace LunaShell
+{
+    /// <summary>
+    /// Reversible runtime shield used while LunaShell is the active desktop. It does not
+    /// uninstall packages, change registry policies or disable Windows services. Instead
+    /// it keeps Explorer's taskbar hidden and suppresses the visible windows of Windows 11
+    /// Settings and the modern shell (Start / Search / Quick Settings / Action Center /
+    /// Widgets). When LunaShell returns to Windows 11, every suppressed surface is available
+    /// again; the recovery script also re-shows the real taskbar after a hard kill.
+    /// </summary>
+    internal static class Win11Shield
+    {
+        private const int WM_CLOSE = 0x0010;
+        private static DateTime lastSettingsRedirect = DateTime.MinValue;
+        private static readonly string[] ShellUiProcesses = new string[]
+        {
+            "startmenuexperiencehost", "searchhost", "searchapp",
+            "shellexperiencehost", "widgets", "widgetsboard"
+        };
+
+        private static string ProcessName(uint pid)
+        {
+            try { return Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); }
+            catch { return string.Empty; }
+        }
+
+        private static bool IsSettingsWindow(string title)
+        {
+            if (string.IsNullOrEmpty(title)) return false;
+            string t = title.Trim();
+            return t == "设置" || t == "Settings" || t.StartsWith("设置 ", StringComparison.Ordinal)
+                || t.StartsWith("设置-", StringComparison.Ordinal) || t.StartsWith("Settings ", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static void Enforce(ShellController shell)
+        {
+            if (shell == null || !shell.IsActive) return;
+            uint myPid = (uint)Process.GetCurrentProcess().Id;
+            int settingsHits = 0;
+            try
+            {
+                Native.EnumWindows(delegate(IntPtr h, IntPtr l)
+                {
+                    if (!Native.IsWindowVisible(h)) return true;
+                    uint pid;
+                    Native.GetWindowThreadProcessId(h, out pid);
+                    if (pid == myPid) return true;
+                    string cls = Native.GetWindowClass(h);
+                    if (cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd")
+                    {
+                        Native.ShowWindowAsync(h, Native.SW_HIDE);
+                        return true;
+                    }
+                    string proc = ProcessName(pid);
+                    string title = Native.GetWindowTitle(h);
+                    if (proc == "systemsettings" || (cls == "ApplicationFrameWindow" && IsSettingsWindow(title)))
+                    {
+                        // Close the modern Settings window and immediately offer the XP home
+                        // for settings. The process/window is hidden even if closing is slow.
+                        Native.ShowWindowAsync(h, Native.SW_HIDE);
+                        Native.PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                        settingsHits++;
+                        return true;
+                    }
+                    bool shellUi = false;
+                    foreach (string name in ShellUiProcesses)
+                        if (proc == name) { shellUi = true; break; }
+                    if (shellUi || (proc == "explorer" && cls == "XamlExplorerHostIslandWindow_WASDK"))
+                    {
+                        Native.RECT r;
+                        if (Native.GetWindowRect(h, out r) && r.Width > 2 && r.Height > 2)
+                            Native.ShowWindowAsync(h, Native.SW_HIDE);
+                    }
+                    return true;
+                }, IntPtr.Zero);
+
+                if (settingsHits > 0 && (DateTime.UtcNow - lastSettingsRedirect).TotalMilliseconds > 1500)
+                {
+                    lastSettingsRedirect = DateTime.UtcNow;
+                    try
+                    {
+                        // Reuse an already-open XP Control Panel instead of piling duplicates.
+                        XpWindowForm existing = null;
+                        foreach (XpWindowForm w in shell.GetWindowList())
+                            if (!w.IsDisposed && w.Visible && w.Text == "控制面板") { existing = w; break; }
+                        if (existing != null)
+                        {
+                            if (existing.WindowState == System.Windows.Forms.FormWindowState.Minimized)
+                                existing.WindowState = System.Windows.Forms.FormWindowState.Normal;
+                            existing.Activate();
+                        }
+                        else shell.OpenExplorerSpecial(SpecialLocation.ControlPanel);
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Win11 屏蔽层检查失败: " + ex.Message);
+            }
+        }
+    }
+}

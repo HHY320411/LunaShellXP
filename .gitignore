@@ -1,0 +1,17 @@
+# Local build outputs and caches
+obj/
+*.user
+*.suo
+*.pdb
+.vs/
+
+# Local-only visual references and automation scratch material
+reference/
+tests/
+
+# Editor / OS clutter
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log
