@@ -89,13 +89,15 @@ namespace LunaShell
             }
 
             // Viewer
-            string image = @"D:\windows12\assets\xp\bliss.png";
-            if (!File.Exists(image)) image = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "xp", "bliss.png");
-            if (File.Exists(image))
+            string image = Path.Combine(outputDir, "_sample-photo.png");
+            Bitmap samplePhoto = XpAssets.Get("bliss.png");
+            if (samplePhoto != null) samplePhoto.Save(image, ImageFormat.Png);
+            if (samplePhoto != null)
             {
                 using (XpImageViewerForm viewer = new XpImageViewerForm(image))
                 using (Bitmap bmp = RenderForm(viewer)) Save(bmp, Path.Combine(outputDir, "07-image-viewer.png"));
             }
+            try { File.Delete(image); } catch { }
 
             // Dialogs
             RenderDialog(new XpRunDialog(), outputDir, "08-run.png");
@@ -106,10 +108,12 @@ namespace LunaShell
             RenderDialog(new XpDateTimeDialog(), outputDir, "13-date-time.png");
             RenderDialog(new XpSearchForm(@"C:\Users\hhy38\Documents"), outputDir, "14-search.png");
             RenderDialog(new XpPowerDialog(shell), outputDir, "15-power.png");
-            if (File.Exists(@"D:\windows12\tests\output-note.txt")) RenderDialog(new XpPropertiesDialog(@"D:\windows12\tests\output-note.txt"), outputDir, "16-properties.png");
+            string propSample = Path.Combine(outputDir, "_sample-properties.txt");
+            File.WriteAllText(propSample, "LunaShell XP 属性示例文件\r\n用于内置预览。", System.Text.Encoding.UTF8);
+            RenderDialog(new XpPropertiesDialog(propSample), outputDir, "16-properties.png");
             using (XpFileDialog fd = new XpFileDialog("另存为", true))
             {
-                fd.Prepare(@"D:\windows12\tests", "output-note.txt", "文本文档 (*.txt)", ".txt");
+                fd.Prepare(outputDir, "output-note.txt", "文本文档 (*.txt)", ".txt");
                 using (Bitmap bmp = RenderForm(fd)) Save(bmp, Path.Combine(outputDir, "17-save-dialog.png"));
             }
             using (XpMessageBoxForm mb = new XpMessageBoxForm("是否保存对“无标题”所做的更改？", "记事本", XpMessageButtons.YesNoCancel, XpMessageIcon.Warning))
@@ -129,6 +133,7 @@ namespace LunaShell
             RenderDialog(new XpLogoffDialog(shell), outputDir, "25-logoff.png");
             using (XpLogoffScreenForm screen = new XpLogoffScreenForm(shell))
             using (Bitmap bmp = RenderForm(screen)) Save(bmp, Path.Combine(outputDir, "26-logoff-screen.png"));
+            try { File.Delete(propSample); } catch { }
             Console.WriteLine("Preview images written to " + outputDir);
             Environment.Exit(0);
         }
@@ -309,7 +314,57 @@ namespace LunaShell
 
         private static void Save(Bitmap bmp, string path)
         {
-            bmp.Save(path, ImageFormat.Png);
+            // Render at the host's native pixel count: the DPI-unaware shell is displayed
+            // through Windows GDI scaling (1.75x on the current 2560x1600 @ 168 DPI screen).
+            float scale = 1f;
+            try
+            {
+                // A DPI-unaware GDI-scaled process sees virtual pixels; query the physical
+                // desktop once under a temporarily per-monitor-aware thread context.
+                Rectangle logical = Screen.PrimaryScreen.Bounds;
+                IntPtr previous = Native.SetThreadDpiAwarenessContext(new IntPtr(-4));
+                int physicalWidth = Native.GetSystemMetrics(0);
+                int physicalHeight = Native.GetSystemMetrics(1);
+                Native.SetThreadDpiAwarenessContext(previous);
+                if (logical.Width > 0 && physicalWidth > logical.Width) scale = physicalWidth / (float)logical.Width;
+                bool fullDesktop = bmp.Width == logical.Width && bmp.Height == logical.Height;
+                if (fullDesktop && physicalWidth > 0 && physicalHeight > 0)
+                {
+                    using (Bitmap output = new Bitmap(physicalWidth, physicalHeight, PixelFormat.Format32bppArgb))
+                    {
+                        using (Graphics g = Graphics.FromImage(output))
+                        {
+                            g.Clear(Color.Transparent);
+                            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                            g.SmoothingMode = SmoothingMode.HighQuality;
+                            g.CompositingQuality = CompositingQuality.HighQuality;
+                            g.DrawImage(bmp, new Rectangle(0, 0, physicalWidth, physicalHeight));
+                        }
+                        output.Save(path, ImageFormat.Png);
+                    }
+                    return;
+                }
+            }
+            catch { scale = 1f; }
+            if (scale > 1.01f)
+            {
+                int w = (int)Math.Round(bmp.Width * scale), h = (int)Math.Round(bmp.Height * scale);
+                using (Bitmap output = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(output))
+                    {
+                        g.Clear(Color.Transparent);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.SmoothingMode = SmoothingMode.HighQuality;
+                        g.CompositingQuality = CompositingQuality.HighQuality;
+                        g.DrawImage(bmp, new Rectangle(0, 0, w, h));
+                    }
+                    output.Save(path, ImageFormat.Png);
+                }
+            }
+            else bmp.Save(path, ImageFormat.Png);
         }
     }
 }

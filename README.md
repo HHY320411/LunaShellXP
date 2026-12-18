@@ -4,6 +4,8 @@
 
 **GitHub 仓库**：[HHY320411/LunaShellXP](https://github.com/HHY320411/LunaShellXP) · **下载**：[最新 Release](https://github.com/HHY320411/LunaShellXP/releases/latest)（也可直接使用仓库中的 `dist/LunaShellXP.exe`）
 
+> **v1.1.1 原生分辨率修正（对应本机 2560×1600 / 175%）**：此前 exe manifest 声明 DPI 不感知，Windows 把 1463×914 的逻辑画面整体拉伸成 2560×1600，导致字体、边线和图标发糊，画面比例也与原版 100% 像素不一致。现已启用 Windows GDI Scaling，系统按原生 168 DPI 直接光栅化 GDI/GDI+ 文字与图形；布局仍用 96 DPI 逻辑尺寸，由 Windows 按 175% 显示，笔画清晰度和像素密度与原版 100% 缩放一致。`--render-preview` 输出的 30 张预览也改为真实 **2560×1600** 原生像素。
+
 > **非微软官方软件。** “Windows XP”“Windows”及原版壁纸、图标、开始按钮等素材的知识产权属于 Microsoft。本项目是个人怀旧 / 界面研究性质的 fan project，不是 XP 内核，也不包含或模拟 XP 系统二进制。素材来源与版权说明见下文。
 
 ![LunaShell XP 桌面与开始菜单](docs/screenshots/01-desktop-start-menu.png)
