@@ -211,7 +211,7 @@ namespace LunaShell
                 XpMenu.ShowAt(allMenuPoint, list);
                 return;
             }
-            if (id == LogoffId) { shell.Deactivate(); return; }
+            if (id == LogoffId) { shell.ShowLogoffDialog(shell.Taskbar); return; }
             if (id == PowerId) { shell.ShowPowerDialog(shell.Taskbar); return; }
         }
 

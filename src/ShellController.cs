@@ -46,7 +46,7 @@ namespace LunaShell
         }
     }
 
-    internal class ShellController : ApplicationContext
+    internal partial class ShellController : ApplicationContext
     {
         private const int HOTKEY_ID = 0x4C58;
         private const int FALLBACK_HOTKEY_ID = 0x4C59;
@@ -111,7 +111,14 @@ namespace LunaShell
                 zorderTicks++;
                 EnsureWindowsShellHidden();
                 // Every ~360ms sweep Win11 Settings and the modern shell UI windows too.
-                if (zorderTicks % 3 == 0) Win11Shield.Enforce(this);
+                if (zorderTicks % 3 == 0)
+                {
+                    Win11Shield.Enforce(this);
+                    if (Win11Shield.TakeSecurityWindowHit())
+                        Taskbar.BeginInvoke((Action)(delegate { if (IsActive && !shuttingDown) ShowSecurityCenter(Taskbar); }));
+                    if (Win11Shield.TakeSoundWindowHit())
+                        Taskbar.BeginInvoke((Action)(delegate { if (IsActive && !shuttingDown) ShowSoundProperties(Taskbar); }));
+                }
             };
         }
 
@@ -1076,8 +1083,23 @@ namespace LunaShell
         {
             string t = (target ?? string.Empty).Trim().Trim('"').ToLowerInvariant();
             if (t.Length == 0) return false;
+            if (t.StartsWith("windowsdefender:") || t.StartsWith("windowsdefender://") || t.Contains("windowsdefender") || t.Contains("wscui.cpl"))
+            {
+                ShowSecurityCenter(ownerHint);
+                return true;
+            }
             if (t.StartsWith("ms-settings"))
             {
+                if (t.Contains("windowsdefender") || t.Contains("windowssecurity") || t.Contains("securityhealth"))
+                {
+                    ShowSecurityCenter(ownerHint);
+                    return true;
+                }
+                if (t.Contains("sound") || t.Contains("audio") || t.Contains("volume") || t.Contains("speech") || t.Contains("voice"))
+                {
+                    ShowSoundProperties(ownerHint);
+                    return true;
+                }
                 if (t.Contains("display") || t.Contains("project") || t.Contains("nightlight")) { ShowDisplayProperties(ownerHint); return true; }
                 if (t.Contains("dateandtime") || t.Contains("timeanddate") || t.Contains("time") || t.Contains("region") || t.Contains("language")) { ShowDateTime(ownerHint); return true; }
                 if (t.Contains("about") || t.Contains("system") || t.Contains("activation") || t.Contains("update") || t.Contains("recovery")) { ShowSystemProperties(ownerHint); return true; }
@@ -1085,6 +1107,8 @@ namespace LunaShell
             }
             if (t.EndsWith(".cpl") || t.Contains(".cpl,") || t.StartsWith("control.exe ") || t.StartsWith("control "))
             {
+                if (t.Contains("mmsys.cpl")) { ShowSoundProperties(ownerHint); return true; }
+                if (t.Contains("wscui.cpl")) { ShowSecurityCenter(ownerHint); return true; }
                 if (t.Contains("desk.cpl")) { ShowDisplayProperties(ownerHint); return true; }
                 if (t.Contains("timedate.cpl")) { ShowDateTime(ownerHint); return true; }
                 if (t.Contains("sysdm.cpl")) { ShowSystemProperties(ownerHint); return true; }
@@ -1118,6 +1142,7 @@ namespace LunaShell
             if (OpenWindowsSettingsInXp(t, ownerHint)) return;
             if (lower == "notepad" || lower == "notepad.exe") { OpenNotepad(null); return; }
             if (lower == "calc" || lower == "calc.exe") { OpenCalculator(); return; }
+            if (lower == "sndvol" || lower == "sndvol.exe") { ShowSoundProperties(ownerHint); return; }
             if (lower == "explorer" || lower == "explorer.exe") { OpenExplorerSpecial(SpecialLocation.MyComputer); return; }
             if (lower == "control" || lower == "control.exe") { OpenExplorerSpecial(SpecialLocation.ControlPanel); return; }
             string expanded = Environment.ExpandEnvironmentVariables(t);

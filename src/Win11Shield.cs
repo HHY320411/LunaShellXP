@@ -16,7 +16,11 @@ namespace LunaShell
     {
         private const int WM_CLOSE = 0x0010;
         private static DateTime lastSettingsRedirect = DateTime.MinValue;
+        private static DateTime lastSecurityRedirect = DateTime.MinValue;
+        private static DateTime lastSoundRedirect = DateTime.MinValue;
         private static DateTime lastCacheReset = DateTime.UtcNow;
+        private static bool securityWindowHit;
+        private static bool soundWindowHit;
         private static readonly Dictionary<int, string> ProcessNameCache = new Dictionary<int, string>();
         private static readonly string[] ShellUiProcesses = new string[]
         {
@@ -58,11 +62,32 @@ namespace LunaShell
                 || t.StartsWith("设置-", StringComparison.Ordinal) || t.StartsWith("Settings ", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool IsSecurityWindow(string title)
+        {
+            if (string.IsNullOrEmpty(title)) return false;
+            string t = title.Trim().ToLowerInvariant();
+            return t == "windows security" || t == "windows 安全中心"
+                || t.StartsWith("windows security ") || t.StartsWith("windows 安全中心")
+                || t.StartsWith("windows安全中心");
+        }
+
+        public static bool TakeSecurityWindowHit()
+        {
+            bool hit = securityWindowHit; securityWindowHit = false; return hit;
+        }
+
+        public static bool TakeSoundWindowHit()
+        {
+            bool hit = soundWindowHit; soundWindowHit = false; return hit;
+        }
+
         public static void Enforce(ShellController shell)
         {
             if (shell == null || !shell.IsActive) return;
             uint myPid = (uint)Process.GetCurrentProcess().Id;
             int settingsHits = 0;
+            int securityHits = 0;
+            int soundHits = 0;
             try
             {
                 Native.EnumWindows(delegate(IntPtr h, IntPtr l)
@@ -90,6 +115,28 @@ namespace LunaShell
                         Native.ShowWindowAsync(h, Native.SW_HIDE);
                         Native.PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
                         settingsHits++;
+                        return true;
+                    }
+                    // Windows Security is a UWP app hosted by ApplicationFrameHost on
+                    // Windows 11. Match its visible host window (but never its tray/process).
+                    if ((proc == "applicationframehost" || proc == "sechealthui" || proc == "securityhealthui" || proc == "securityhealthhost")
+                        && IsSecurityWindow(title))
+                    {
+                        Native.ShowWindowAsync(h, Native.SW_HIDE);
+                        Native.PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                        securityHits++;
+                        return true;
+                    }
+                    // Legacy Sound / Volume Mixer surfaces that can still be launched by
+                    // mmsys.cpl or sndvol.exe. Only touch visible dialogs, never audio services.
+                    string titleTrim = (title ?? string.Empty).Trim();
+                    bool legacySound = (proc == "rundll32" && (titleTrim == "声音" || titleTrim == "Sound" || titleTrim == "音量合成器" || titleTrim == "Volume Mixer"))
+                        || (proc == "sndvol" && (titleTrim == "音量合成器" || titleTrim == "Volume Mixer" || titleTrim == "音量" || titleTrim == "Volume"));
+                    if (legacySound)
+                    {
+                        Native.ShowWindowAsync(h, Native.SW_HIDE);
+                        Native.PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+                        soundHits++;
                         return true;
                     }
                     bool shellUi = false;
@@ -122,6 +169,16 @@ namespace LunaShell
                         else shell.OpenExplorerSpecial(SpecialLocation.ControlPanel);
                     }
                     catch { }
+                }
+                if (securityHits > 0 && (DateTime.UtcNow - lastSecurityRedirect).TotalMilliseconds > 1500)
+                {
+                    lastSecurityRedirect = DateTime.UtcNow;
+                    securityWindowHit = true;
+                }
+                if (soundHits > 0 && (DateTime.UtcNow - lastSoundRedirect).TotalMilliseconds > 1500)
+                {
+                    lastSoundRedirect = DateTime.UtcNow;
+                    soundWindowHit = true;
                 }
             }
             catch (Exception ex)

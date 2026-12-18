@@ -728,7 +728,7 @@ namespace LunaShell
                 cards.Add(other);
                 TaskCard see = new TaskCard(); see.Title = "请参阅";
                 see.Links.Add(new TaskLink("帮助和支持", delegate { Core.Shell.ShowHelp(Owner); }));
-                see.Links.Add(new TaskLink("Windows Update", delegate { Core.Shell.ShowXpNotice("Windows Update", "XP 接管模式已屏蔽 Windows 11 的 Windows Update 设置页面。\r\n\r\n系统更新仍由 Windows 11 在后台管理；需要检查或安装更新时，请按 Ctrl+Alt+Q 返回 Windows 11。", Owner); }));
+                see.Links.Add(new TaskLink("Windows Update", delegate { Core.Shell.ShowSecurityCenter(Owner); }));
                 cards.Add(see);
                 TaskCard details = new TaskCard(); details.Title = "详细信息"; details.IsDetails = true;
                 details.DetailsTitle = sel.Count == 1 ? sel[0].Name : "控制面板";

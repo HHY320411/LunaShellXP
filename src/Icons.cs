@@ -13,7 +13,8 @@ namespace LunaShell
         Help, Search, Run, ControlPanel, Display, User, Power, Logoff, Drive, CdDrive, NetworkDrive,
         TextFile, ImageFile, GenericFile, ExeFile, Shortcut, Volume, Window, Shield, Desktop, Clock,
         Font, Back, Forward, Up, Folders, View, Delete, Undo, Properties, NetworkPlaces, Copy, Cut, Paste, Printer,
-        SearchFolder, RecentDocuments, UserAccounts, AddRemove, NetworkConnections
+        SearchFolder, RecentDocuments, UserAccounts, AddRemove, NetworkConnections,
+        SecurityCenter, SecurityFirewall, SecurityUpdate, SecurityAntivirus, AudioDevices, Restart
     }
 
     internal static class XpIcons
@@ -97,7 +98,15 @@ namespace LunaShell
                 case IconKind.AddRemove: shell = "add-remove"; break;
                 case IconKind.Properties: shell = "properties"; break;
                 case IconKind.Delete: shell = "delete"; break;
-                case IconKind.InternetExplorer: app = "internet-explorer.png"; break;
+                case IconKind.WindowsFlag: app = "windows-flag.png"; break;
+                case IconKind.InternetExplorer: shell = "internet-explorer"; break;
+                case IconKind.Logoff: app = "logout.png"; break;
+                case IconKind.Restart: app = "restart.png"; break;
+                case IconKind.AudioDevices: app = "audio-devices.png"; break;
+                case IconKind.SecurityCenter: app = "security-center.png"; break;
+                case IconKind.SecurityFirewall: app = "security-firewall.png"; break;
+                case IconKind.SecurityUpdate: app = "security-update.png"; break;
+                case IconKind.SecurityAntivirus: app = "security-antivirus.png"; break;
                 case IconKind.Notepad: app = "notepad.png"; break;
                 case IconKind.Paint: app = "paint.png"; break;
                 case IconKind.Calculator: app = "calculator.png"; break;
@@ -178,7 +187,9 @@ namespace LunaShell
         {
             switch (kind)
             {
-                case IconKind.WindowsFlag: DrawFlag(g, 0, 0, 1f); break;
+                // WindowsFlag is always served by the embedded authentic XP flag asset;
+                // the old hand-drawn approximation must never appear at runtime.
+                case IconKind.WindowsFlag: break;
                 case IconKind.Computer: DrawComputer(g); break;
                 case IconKind.Folder: DrawFolder(g, false); break;
                 case IconKind.FolderOpen: DrawFolder(g, true); break;

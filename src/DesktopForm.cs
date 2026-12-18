@@ -539,6 +539,10 @@ namespace LunaShell
                     try { Core.Shell.EmergencyExit(); } catch { }
                     try { Windows11Recovery.RestoreDesktopEnvironment(null); } catch { }
                 }
+                else if (m.WParam == IntPtr.Zero && Core.Shell != null)
+                {
+                    try { Core.Shell.OnWindowsLogoffCancelled(); } catch { }
+                }
                 m.Result = IntPtr.Zero;
                 return;
             }

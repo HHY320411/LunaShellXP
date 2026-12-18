@@ -388,7 +388,7 @@ namespace LunaShell
             }
             else if (zone == 6)
             {
-                shell.ShowXpNotice("声音和音频设备", "XP 接管模式已屏蔽 Windows 11 的现代声音设置。\r\n\r\n音量图标位于 XP 任务栏的通知区域；音频驱动仍由 Windows 11 提供。\r\n按 Ctrl+Alt+Q 返回 Windows 11 后可调整更多声音设备。", this);
+                shell.ShowSoundProperties(this);
             }
             else if (zone == 7)
             {

@@ -253,6 +253,7 @@ namespace LunaShell
 
         private static void AddControlPanel(List<ExplorerEntry> list, XpExplorerForm form)
         {
+            AddApplet(list, "Windows 安全中心", "查看 Windows 11 管理的防火墙、自动更新和病毒防护；XP 风格安全入口", IconKind.SecurityCenter, delegate(XpExplorerForm f) { Core.Shell.ShowSecurityCenter(Core.Shell.GetDialogOwner(f)); });
             AddApplet(list, "外观和主题", "自定义桌面、壁纸和显示设置", IconKind.Display, delegate(XpExplorerForm f) { Core.Shell.ShowDisplayProperties(Core.Shell.GetDialogOwner(f)); });
             AddApplet(list, "显示", "更改屏幕分辨率、壁纸和屏幕保护程序", IconKind.Display, delegate(XpExplorerForm f) { Core.Shell.ShowDisplayProperties(Core.Shell.GetDialogOwner(f)); });
             AddApplet(list, "系统", "查看计算机的基本信息和系统属性", IconKind.Computer, delegate(XpExplorerForm f) { Core.Shell.ShowSystemProperties(Core.Shell.GetDialogOwner(f)); });
@@ -263,7 +264,7 @@ namespace LunaShell
                 if (string.IsNullOrEmpty(fonts)) fonts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
                 Core.Shell.OpenExplorer(fonts);
             });
-            AddApplet(list, "声音和音频设备", "更改音量、声音方案和音频设备", IconKind.Volume, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("声音和音频设备", "XP 接管模式已屏蔽 Windows 11 的现代声音设置。\r\n\r\n音量图标位于 XP 任务栏通知区域；音频设备由 Windows 11 驱动提供。\r\n按 Ctrl+Alt+Q 返回 Windows 11 后可调整更多声音选项。", f); });
+            AddApplet(list, "声音和音频设备", "调整默认播放设备的音量与静音，查看音频设备", IconKind.Volume, delegate(XpExplorerForm f) { Core.Shell.ShowSoundProperties(Core.Shell.GetDialogOwner(f)); });
             AddApplet(list, "Internet 选项", "设置 Internet 连接、主页和浏览历史", IconKind.InternetExplorer, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("Internet 选项", "XP 接管模式不打开 Windows 11 的现代 Internet 设置。\r\n\r\nInternet Explorer 入口使用系统默认浏览器；按 Ctrl+Alt+Q 返回 Windows 11 后可修改浏览器与网络设置。", f); });
             AddApplet(list, "添加或删除程序", "添加、更改或删除程序和 Windows 功能", IconKind.AddRemove, delegate(XpExplorerForm f) { Core.Shell.ShowXpNotice("添加或删除程序", "XP 接管模式已屏蔽 Windows 11 的“应用和功能”设置。\r\n\r\n安装、卸载程序和管理 Windows 功能需要返回 Windows 11 后操作。按 Ctrl+Alt+Q 可立即返回。", f); });
             AddApplet(list, "用户账户", "更改账户设置和用户权限", IconKind.UserAccounts, delegate(XpExplorerForm f)

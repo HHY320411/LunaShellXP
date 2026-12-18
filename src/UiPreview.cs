@@ -116,6 +116,19 @@ namespace LunaShell
             {
                 using (Bitmap bmp = RenderForm(mb)) Save(bmp, Path.Combine(outputDir, "18-message-box.png"));
             }
+            RenderDialog(new XpSecurityCenterDialog(shell), outputDir, "19-security-center.png");
+            using (XpSoundPropertiesDialog sd = new XpSoundPropertiesDialog())
+            {
+                string[] soundNames = new string[] { "volume", "sounds", "audio", "voice", "hardware" };
+                for (int i = 0; i < soundNames.Length; i++)
+                {
+                    sd.PreviewTab(i);
+                    using (Bitmap bmp = RenderForm(sd)) Save(bmp, Path.Combine(outputDir, "20-sound-" + soundNames[i] + ".png"));
+                }
+            }
+            RenderDialog(new XpLogoffDialog(shell), outputDir, "25-logoff.png");
+            using (XpLogoffScreenForm screen = new XpLogoffScreenForm(shell))
+            using (Bitmap bmp = RenderForm(screen)) Save(bmp, Path.Combine(outputDir, "26-logoff-screen.png"));
             Console.WriteLine("Preview images written to " + outputDir);
             Environment.Exit(0);
         }

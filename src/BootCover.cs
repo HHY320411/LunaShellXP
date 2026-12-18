@@ -53,14 +53,12 @@ namespace LunaShell
                 g.FillRectangle(b, r);
             }
             using (Pen hi = new Pen(Color.FromArgb(95, 176, 225, 255))) g.DrawLine(hi, 0, 1, r.Width, 1);
-            // Windows flag colors as a tiny five-block motif while assets are still loading.
-            Rectangle[] flags = new Rectangle[] {
-                new Rectangle(18, 15, 9, 8), new Rectangle(29, 14, 9, 8), new Rectangle(18, 25, 9, 8), new Rectangle(29, 24, 9, 8) };
-            Color[] fc = new Color[] { Color.FromArgb(244, 85, 50), Color.FromArgb(120, 190, 65), Color.FromArgb(47, 154, 235), Color.FromArgb(247, 190, 48) };
-            for (int i = 0; i < flags.Length; i++) using (SolidBrush fb = new SolidBrush(fc[i])) g.FillRectangle(fb, flags[i]);
+            // Authentic XP flag asset (never the old hand-drawn blocks; those were visibly wrong).
+            using (Bitmap flag = XpIcons.Get(IconKind.WindowsFlag, 32))
+                g.DrawImage(flag, new Rectangle(16, 8, 32, 32));
             using (SolidBrush tb = new SolidBrush(Color.White))
             using (Font f = new Font("宋体", 9.5f, FontStyle.Italic))
-                g.DrawString("LunaShell XP  正在启动桌面…", f, tb, new PointF(50, 15));
+                g.DrawString("LunaShell XP  正在启动桌面…", f, tb, new PointF(56, 15));
             // Moving-looking highlight line gives immediate visual feedback that startup is alive.
             using (Pen accent = new Pen(Color.FromArgb(120, 150, 215, 255), 2f)) g.DrawLine(accent, 0, r.Height - 2, r.Width * 0.35f, r.Height - 2);
         }
