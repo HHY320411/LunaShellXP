@@ -21,7 +21,7 @@ namespace LunaShell
             IsDialogWindow = true;
             WindowIconKind = IconKind.SecurityCenter;
             Text = "Windows 安全中心";
-            SetFixedSize(604, 526);
+            SetFixedSize(704, 600);
             closeButton = new XpButton();
             closeButton.Text = "关闭";
             closeButton.Size = new Size(82, 24);
@@ -49,13 +49,22 @@ namespace LunaShell
         {
             Theme.ConfigureGraphics(g);
             g.Clear(Color.White);
-            // Original XP Security Center is a plain white Control Panel page with a
-            // blue heading, flat separators and coloured status text — not blue cards.
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            int w = Body.Width;
             g.DrawImage(XpIcons.Get(IconKind.SecurityCenter, 56), new Rectangle(22, 14, 56, 56));
-            DialogPaint.Text(g, "Windows 安全中心", Theme.FontBigTitle, Color.FromArgb(0, 51, 153), 92, 14, Body.Width - 112, 28, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "帮助保护您的计算机", Theme.FontUi, Theme.ControlText, 94, 46, Body.Width - 112, 20, StringAlignment.Near, StringAlignment.Center);
-            using (Pen hs = new Pen(Color.FromArgb(190, 188, 176))) g.DrawLine(hs, 12, 82, Body.Width - 12, 82);
+            DialogPaint.Text(g, "Windows 安全中心", Theme.FontBigTitle, Color.FromArgb(0, 51, 153), 92, 14, w - 112, 28, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "帮助保护您的计算机", Theme.FontUi, Theme.ControlText, 94, 46, w - 112, 20, StringAlignment.Near, StringAlignment.Center);
+            using (Pen hs = new Pen(Color.FromArgb(190, 188, 176))) g.DrawLine(hs, 12, 82, w - 12, 82);
+
+            // XP Security Center is divided into the original three parts:
+            // Resources (left), Security essentials (main), Manage security settings (bottom).
+            DialogPaint.Text(g, "资源", Theme.FontHeading, Color.FromArgb(0, 51, 153), 20, 94, 150, 22, StringAlignment.Near, StringAlignment.Center);
+            string[] resources = new string[] { "了解有关安全的详细信息", "获取最新的安全更新", "获取安全问题的答案" };
+            for (int r = 0; r < resources.Length; r++)
+                DialogPaint.Text(g, resources[r], Theme.FontSmall, Color.FromArgb(0, 102, 204), 24, 124 + r * 24, 170, 20, StringAlignment.Near, StringAlignment.Center);
+
+            int mx = 204;
+            DialogPaint.Text(g, "安全基础", Theme.FontHeading, Color.FromArgb(0, 51, 153), mx, 94, 280, 22, StringAlignment.Near, StringAlignment.Center);
 
             string[] titles = new string[] { "防火墙", "自动更新", "病毒防护" };
             string[] descriptions = new string[]
@@ -65,20 +74,26 @@ namespace LunaShell
                 "Microsoft Defender 和其他安全服务继续由 Windows 11 管理；LunaShell XP 不会停止服务或更改保护设置。"
             };
             IconKind[] icons = new IconKind[] { IconKind.SecurityFirewall, IconKind.SecurityUpdate, IconKind.SecurityAntivirus };
-            int y = 94;
+            int y = 124;
             for (int i = 0; i < 3; i++)
             {
-                g.DrawImage(XpIcons.Get(icons[i], 44), new Rectangle(24, y + 6, 44, 44));
-                DialogPaint.Text(g, titles[i], Theme.FontUiBold, Color.FromArgb(0, 51, 153), 88, y + 2, 240, 20, StringAlignment.Near, StringAlignment.Center);
-                DialogPaint.Text(g, "状态：由 Windows 11 管理", Theme.FontSmall, Color.FromArgb(0, 111, 53), 88, y + 22, 300, 18, StringAlignment.Near, StringAlignment.Center);
-                DialogPaint.Wrap(g, descriptions[i], Theme.FontSmall, Theme.ControlText, 88, y + 42, Body.Width - 118, 32);
-                y += 82;
-                using (Pen sep = new Pen(Color.FromArgb(215, 213, 203))) g.DrawLine(sep, 84, y - 4, Body.Width - 16, y - 4);
+                g.DrawImage(XpIcons.Get(icons[i], 44), new Rectangle(mx + 4, y + 6, 44, 44));
+                DialogPaint.Text(g, titles[i], Theme.FontUiBold, Color.FromArgb(0, 51, 153), mx + 60, y + 2, 260, 20, StringAlignment.Near, StringAlignment.Center);
+                DialogPaint.Text(g, "状态：由 Windows 11 管理", Theme.FontSmall, Color.FromArgb(0, 111, 53), mx + 60, y + 22, 300, 18, StringAlignment.Near, StringAlignment.Center);
+                DialogPaint.Wrap(g, descriptions[i], Theme.FontSmall, Theme.ControlText, mx + 60, y + 42, w - mx - 88, 32);
+                using (Pen sep = new Pen(Color.FromArgb(215, 213, 203))) g.DrawLine(sep, mx + 4, y + 86, w - 20, y + 86);
+                y += 96;
             }
 
-            g.DrawImage(XpIcons.Get(IconKind.SecurityAntivirus, 28), new Rectangle(26, y + 4, 28, 28));
-            DialogPaint.Text(g, "安全接管只改变界面，不修改任何安全设置。", Theme.FontUiBold, Color.FromArgb(0, 51, 153), 64, y + 2, Body.Width - 104, 20, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Wrap(g, "不更改 Defender、防火墙、Windows 更新、账户或 UAC；真实保护状态与开关请在 Windows 11 安全中心查看。", Theme.FontSmall, Theme.ControlText, 64, y + 22, Body.Width - 104, 32);
+            DialogPaint.Text(g, "管理安全设置", Theme.FontHeading, Color.FromArgb(0, 51, 153), mx, y + 2, 280, 22, StringAlignment.Near, StringAlignment.Center);
+            string[] manage = new string[] { "Internet 选项", "自动更新", "Windows 防火墙" };
+            int lx2 = mx + 4;
+            for (int m = 0; m < manage.Length; m++)
+            {
+                DialogPaint.Text(g, manage[m], Theme.FontSmall, Color.FromArgb(0, 102, 204), lx2, y + 28, 168, 20, StringAlignment.Near, StringAlignment.Center);
+                lx2 += 130;
+            }
+            DialogPaint.Wrap(g, "安全接管只改变界面，不修改任何安全设置。不更改 Defender、防火墙、Windows 更新、账户或 UAC；真实保护状态与开关请在 Windows 11 安全中心查看。", Theme.FontSmall, Theme.ControlText, mx + 4, y + 52, w - mx - 24, 36);
         }
     }
 
@@ -290,10 +305,9 @@ namespace LunaShell
                 float thumbX = left + (right - left) * volume;
                 using (GraphicsPath groove = Theme.RoundRect(new RectangleF(sr.X + 5, sr.Y + 9, sr.Width - 10, 6), 3f))
                 {
-                    using (SolidBrush gb = new SolidBrush(Color.FromArgb(220, 231, 246))) g.FillPath(gb, groove);
-                    using (GraphicsPath fill = Theme.RoundRect(new RectangleF(sr.X + 5, sr.Y + 9, Math.Max(6f, thumbX - sr.X - 5), 6), 3f))
-                    using (LinearGradientBrush fb = new LinearGradientBrush(new Rectangle(sr.X + 5, sr.Y + 8, sr.Width - 10, 8), Color.FromArgb(92, 164, 253), Color.FromArgb(24, 103, 225), LinearGradientMode.Vertical)) g.FillPath(fb, fill);
-                    using (Pen gp = new Pen(Color.FromArgb(137, 162, 199))) g.DrawPath(gp, groove);
+                    // XP trackbar: a plain recessed groove and tick marks, no modern blue progress fill.
+                    using (SolidBrush gb = new SolidBrush(Color.FromArgb(241, 239, 232))) g.FillPath(gb, groove);
+                    using (Pen gp = new Pen(Color.FromArgb(172, 170, 158))) g.DrawPath(gp, groove);
                 }
                 for (int i = 0; i <= 10; i++)
                 {
@@ -303,7 +317,7 @@ namespace LunaShell
                 RectangleF thumb = new RectangleF(thumbX - 6, sr.Y + 2, 12, 20);
                 using (GraphicsPath tp = Theme.RoundRect(thumb, 3f))
                 {
-                    using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(thumb.X, thumb.Y, thumb.Width, thumb.Height + 1), Color.FromArgb(255, 255, 255), Color.FromArgb(220, 233, 250), LinearGradientMode.Vertical)) g.FillPath(tb, tp);
+                    using (LinearGradientBrush tb = new LinearGradientBrush(new RectangleF(thumb.X, thumb.Y, thumb.Width, thumb.Height + 1), Color.FromArgb(227, 239, 252), Color.FromArgb(158, 190, 234), LinearGradientMode.Vertical)) g.FillPath(tb, tp);
                     using (Pen tp2 = new Pen(Color.FromArgb(79, 110, 165))) g.DrawPath(tp2, tp);
                 }
                 Rectangle mr = MuteHitRect();

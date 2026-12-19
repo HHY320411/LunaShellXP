@@ -16,6 +16,8 @@
 
 > **v1.1.6 参照原版截图的布局重做**：对照项目内 `reference/pics_gui_settings_timedate_winxppro-1-1.png` 重写了“日期和时间 属性”：404×348 原始尺寸、三选项卡（日期和时间 / 时区 / Internet 时间）、白底页面、左侧月份下拉与年份微调框、蓝底星期栏与日期表、右侧白底青色刻度模拟时钟与时间微调框、底部当前时区、确定 / 取消 / 应用按钮；三个选项卡均可点击切换。对照 `reference/pics_gui_system_managers_filemanager_winxppro.png` 重做“我的电脑”分组：新增“此计算机上存储的文件”组（共享文档、我的文档），硬盘组按 C:、D: 排序，并支持可移动存储设备分组；状态/详细信息只统计驱动器数量。桌面右键菜单新增“粘贴快捷方式”“新建 → 快捷方式”“图标菜单 → 创建快捷方式”（通过 WScript.Shell 建立真实 .lnk）。
 
+> **v1.1.7 安全中心与声音继续原版化**：查证 2004 年微软 XP SP2 官方资料与中文技术报道（[Microsoft Source SP2 截图](https://news.microsoft.com/source/2004/08/06/microsoft-windows-xp-sp2-screenshots/)、[PChome《深入认识 XP SP2 的安全中心》](https://article.pchome.net/content-20660-all.html)）后，把安全中心改成原版的三部分结构：左侧 **资源**（了解安全详细信息 / 获取最新安全更新 / 获取安全问题答案），右侧 **安全基础**（防火墙 / 自动更新 / 病毒防护及状态、说明），底部 **管理安全设置**（Internet 选项 / 自动更新 / Windows 防火墙）；窗口加大到 704×600。声音“音量”页去掉现代蓝色进度条，改为 XP 标准凹槽轨道与蓝色玻璃滑块，保留刻度、“设备音量”和“扬声器设置”分组。实查说明：XP SP2 时代没有 Defender 界面，原版提供的是 Security Center；因此 Defender 作为“病毒防护”入口保留并回到 Win11 真实安全中心。
+
 > **非微软官方软件。** “Windows XP”“Windows”及原版壁纸、图标、开始按钮等素材的知识产权属于 Microsoft。本项目是个人怀旧 / 界面研究性质的 fan project，不是 XP 内核，也不包含或模拟 XP 系统二进制。素材来源与版权说明见下文。
 
 ![LunaShell XP 桌面与开始菜单](docs/screenshots/01-desktop-start-menu.png)
