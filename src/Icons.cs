@@ -93,6 +93,7 @@ namespace LunaShell
                 case IconKind.FolderUp: shell = "folder-up"; break;
                 case IconKind.Folders: shell = "folders"; break;
                 case IconKind.View: shell = "view"; break;
+                case IconKind.Network:
                 case IconKind.NetworkPlaces: shell = "network-places"; break;
                 case IconKind.NetworkConnections: shell = "network"; break;
                 case IconKind.AddRemove: shell = "add-remove"; break;

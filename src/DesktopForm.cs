@@ -197,7 +197,6 @@ namespace LunaShell
                 // requested slice instead of rasterizing the whole desktop off-clip.
                 if (!cell.IntersectsWith(e.ClipRectangle)) continue;
                 bool selected = i == selectedIndex;
-                bool hover = i == hoverIndex && !selected;
                 Rectangle ir = IconRect(i);
                 Rectangle lr = LabelRect(i);
                 // Windows XP Luna selection is applied to the caption; the old hand-drawn
@@ -282,6 +281,13 @@ namespace LunaShell
             base.OnMouseMove(e);
             if (marqueeSelecting)
             {
+                if ((Control.MouseButtons & MouseButtons.Left) == 0)
+                {
+                    marqueeSelecting = false;
+                    marqueeRect = Rectangle.Empty;
+                    Invalidate();
+                    return;
+                }
                 marqueeRect = Rectangle.FromLTRB(
                     Math.Min(marqueeStart.X, e.X), Math.Min(marqueeStart.Y, e.Y),
                     Math.Max(marqueeStart.X, e.X), Math.Max(marqueeStart.Y, e.Y));
