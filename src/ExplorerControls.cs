@@ -73,6 +73,14 @@ namespace LunaShell
         private int dragStartScroll;
         private int pressedHeaderColumn = -1;
         public bool SingleSelect = false;
+        private bool showDriveGroups;
+        public bool ShowDriveGroups
+        {
+            get { return showDriveGroups; }
+            set { if (showDriveGroups != value) { showDriveGroups = value; scrollY = 0; Invalidate(); } }
+        }
+        // XP My Computer's tile view leaves room for the "硬盘" group heading.
+        private int IconTop { get { return showDriveGroups && mode == FileListViewMode.Icons ? 30 : 6; } }
 
         public FileListView()
         {
@@ -98,7 +106,7 @@ namespace LunaShell
             {
                 if (mode == FileListViewMode.Details) return entries.Count * RowH + 4;
                 int rows = (entries.Count + IconColumns - 1) / IconColumns;
-                return rows * CellH + 10;
+                return rows * CellH + 10 + (showDriveGroups ? 24 : 0);
             }
         }
         private int MaxScroll { get { return Math.Max(0, ContentHeight - ViewportHeight); } }
@@ -246,7 +254,8 @@ namespace LunaShell
             int cols = IconColumns;
             if (p.X < 6) return -1;
             int col = (p.X - 6) / CellW;
-            int row = (p.Y - 6 + sy) / CellH;
+            if (p.Y < IconTop) return -1;
+            int row = (p.Y - IconTop + sy) / CellH;
             if (col < 0 || col >= cols || row < 0) return -1;
             if (p.X - 6 - col * CellW >= CellW - 4) return -1;
             int i = row * cols + col;
@@ -290,7 +299,7 @@ namespace LunaShell
             {
                 int cols = IconColumns;
                 int row = index / cols;
-                int top = 8 + row * CellH;
+                int top = IconTop + row * CellH;
                 int bottom = top + CellH;
                 if (top < sy + 4) sy = top - 4;
                 else if (bottom > sy + Height) sy = bottom - Height;
@@ -321,9 +330,19 @@ namespace LunaShell
         {
             int cols = IconColumns;
             int sy = ScrollOffset;
-            int firstRow = Math.Max(0, sy / CellH);
-            int lastRow = Math.Min((entries.Count + cols - 1) / cols, (sy + Height) / CellH + 2);
+            int firstRow = Math.Max(0, (sy - IconTop) / CellH);
+            int lastRow = Math.Min((entries.Count + cols - 1) / cols, (sy + Height - IconTop) / CellH + 2);
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            if (showDriveGroups)
+            {
+                int headingY = 6 - sy;
+                const string heading = "硬盘";
+                using (SolidBrush hb = new SolidBrush(Color.FromArgb(0, 47, 121)))
+                    g.DrawString(heading, Theme.FontUiBold, hb, 10f, (float)headingY);
+                int lineX = 10 + (int)Math.Ceiling(g.MeasureString(heading, Theme.FontUiBold).Width) + 8;
+                if (lineX < Width - 24)
+                    using (Pen hp = new Pen(Color.FromArgb(203, 216, 236))) g.DrawLine(hp, lineX, headingY + 11, Width - 21, headingY + 11);
+            }
             for (int row = firstRow; row < lastRow; row++)
             {
                 for (int col = 0; col < cols; col++)
@@ -331,7 +350,7 @@ namespace LunaShell
                     int idx = row * cols + col;
                     if (idx >= entries.Count) break;
                     int x = 6 + col * CellW;
-                    int y = 6 + row * CellH - sy;
+                    int y = IconTop + row * CellH - sy;
                     ExplorerEntry ent = entries[idx];
                     bool sel = selected.Contains(idx);
                     bool focus = idx == focusedIndex;
@@ -363,7 +382,16 @@ namespace LunaShell
                     ExplorerIconPainter.DrawEntryIcon(g, ent, iconRect, IconSize);
                     Rectangle textRect = new Rectangle(x + 63, y + 6, CellW - 76, CellH - 14);
                     TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl;
-                    TextRenderer.DrawText(g, ent.Name, Theme.FontUi, textRect, sel ? Color.White : Theme.ControlText, flags);
+                    if (!string.IsNullOrEmpty(ent.TypeName))
+                    {
+                        // Original XP Tiles view shows the item name plus a type/secondary
+                        // line (for drives: "本地磁盘", "CD 驱动器", etc.).
+                        Rectangle nameRect = new Rectangle(textRect.X, y + 8, textRect.Width, 20);
+                        Rectangle subRect = new Rectangle(textRect.X, y + 28, textRect.Width, 18);
+                        TextRenderer.DrawText(g, ent.Name, Theme.FontUi, nameRect, sel ? Color.White : Theme.ControlText, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
+                        TextRenderer.DrawText(g, ent.TypeName, Theme.FontSmall, subRect, sel ? Color.White : Color.FromArgb(85, 85, 85), TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
+                    }
+                    else TextRenderer.DrawText(g, ent.Name, Theme.FontUi, textRect, sel ? Color.White : Theme.ControlText, flags);
                 }
             }
         }

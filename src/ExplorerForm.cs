@@ -148,6 +148,7 @@ namespace LunaShell
             ApplySort();
             fileView.SetView(viewMode);
             fileView.SetSort(sortColumn, sortAscending);
+            fileView.ShowDriveGroups = currentPlace.Special == SpecialLocation.MyComputer;
             fileView.SetEntries(entries);
             string title = ExplorerData.GetDisplayName(currentPlace);
             WindowIconKind = ExplorerData.GetPlaceIcon(currentPlace);
@@ -687,6 +688,7 @@ namespace LunaShell
                 other.Links.Add(new TaskLink("我的文档", delegate { NavigateTo(new ExplorerPlace(SpecialLocation.MyDocuments), true); }));
                 string publicDocs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDocuments));
                 other.Links.Add(new TaskLink("共享文档", delegate { if (Directory.Exists(publicDocs)) Core.Shell.OpenExplorer(publicDocs); }));
+                other.Links.Add(new TaskLink("我的电脑", delegate { NavigateTo(new ExplorerPlace(SpecialLocation.MyComputer), true); }));
                 other.Links.Add(new TaskLink("网上邻居", delegate { NavigateTo(new ExplorerPlace(SpecialLocation.NetworkPlaces), true); }));
                 cards.Add(other);
                 TaskCard details = new TaskCard(); details.Title = "详细信息"; details.IsDetails = true;
