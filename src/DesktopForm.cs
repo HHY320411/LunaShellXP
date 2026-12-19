@@ -37,6 +37,7 @@ namespace LunaShell
         private bool marqueeSelecting;
         private Point marqueeStart;
         private Rectangle marqueeRect;
+        private int desktopIconSize = 32;
         private const int CellW = 82;
         private const int CellH = 82;
         private const int MarginX = 8;
@@ -156,7 +157,7 @@ namespace LunaShell
         private Rectangle IconRect(int i)
         {
             Rectangle c = cells[i];
-            return new Rectangle(c.X + (CellW - 32) / 2, c.Y + 8, 32, 32);
+            return new Rectangle(c.X + (CellW - desktopIconSize) / 2, c.Y + (44 - desktopIconSize) / 2, desktopIconSize, desktopIconSize);
         }
 
         private Rectangle LabelRect(int i)
@@ -205,13 +206,13 @@ namespace LunaShell
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 if (it.IsSpecial)
                 {
-                    g.DrawImage(XpIcons.Get(it.Icon, 32), ir);
+                    g.DrawImage(XpIcons.Get(it.Icon, desktopIconSize), ir);
                 }
                 else
                 {
                     if (it.IsDirectory)
                     {
-                        g.DrawImage(XpIcons.Get(IconKind.Folder, 32), ir);
+                        g.DrawImage(XpIcons.Get(IconKind.Folder, desktopIconSize), ir);
                         if (it.IsShortcut) XpIcons.DrawShortcutOverlay(g, ir);
                     }
                     else
@@ -219,12 +220,12 @@ namespace LunaShell
                         bool customKnown = ShellIcons.KnownExtensionIcon(Path.GetExtension(it.Path)) != IconKind.None;
                         if (customKnown)
                         {
-                            g.DrawImage(XpIcons.Get(ShellIcons.KnownExtensionIcon(Path.GetExtension(it.Path)), 32), ir);
+                            g.DrawImage(XpIcons.Get(ShellIcons.KnownExtensionIcon(Path.GetExtension(it.Path)), desktopIconSize), ir);
                         }
                         else
                         {
                             Bitmap ico = ShellIcons.GetFileIcon(it.Path, false, false);
-                            g.DrawImage(ShellIcons.ResizeBitmap(ico, 32, 32), ir);
+                            g.DrawImage(ShellIcons.ResizeBitmap(ico, desktopIconSize, desktopIconSize), ir);
                             if (it.IsShortcut) XpIcons.DrawShortcutOverlay(g, ir);
                         }
                     }
@@ -487,9 +488,11 @@ namespace LunaShell
         private void ShowDesktopContextMenu(Point screen)
         {
             List<XpMenuItem> list = new List<XpMenuItem>();
-            Point newMenuPoint = screen;
+            Point subPoint = screen;
+            subPoint.Offset(168, 0);
+            list.Add(XpMenuItem.Make("查看(V)", delegate { ShowViewMenu(subPoint); }));
+            list.Add(XpMenuItem.Make("排列图标(I)", delegate { ShowArrangeMenu(subPoint); }));
             list.Add(XpMenuItem.Make("刷新(E)", IconKind.Undo, delegate { ReloadItems(); Invalidate(); }));
-            list.Add(XpMenuItem.Make("新建(W)", delegate { ShowNewMenu(newMenuPoint); }));
             XpMenuItem paste = XpMenuItem.Make("粘贴(P)", delegate
             {
                 string dir = DesktopDirectory;
@@ -498,12 +501,71 @@ namespace LunaShell
             paste.Enabled = Core.Clipboard.HasFiles;
             list.Add(paste);
             list.Add(XpMenuItem.SeparatorItem());
-            list.Add(XpMenuItem.Check("显示桌面文件", Core.Settings.ShowDesktopFiles, delegate { Core.Shell.ToggleDesktopFiles(); }));
-            list.Add(XpMenuItem.Make("排列图标(I)", IconKind.View, delegate { RebuildLayout(); Invalidate(); }));
+            list.Add(XpMenuItem.Make("新建(W)", delegate { ShowNewMenu(subPoint); }));
             list.Add(XpMenuItem.SeparatorItem());
+            list.Add(XpMenuItem.Check("显示桌面文件", Core.Settings.ShowDesktopFiles, delegate { Core.Shell.ToggleDesktopFiles(); }));
             list.Add(XpMenuItem.Make("属性(R)", IconKind.Display, delegate { Core.Shell.ShowDisplayProperties(Core.Shell.Taskbar); }));
             list.Add(XpMenuItem.Make("返回 Windows 11 (Ctrl+Alt+Q)", IconKind.Logoff, delegate { Core.Shell.Deactivate(); }));
             XpMenu.ShowAt(screen, list);
+        }
+
+        private void ShowViewMenu(Point screen)
+        {
+            List<XpMenuItem> list = new List<XpMenuItem>();
+            list.Add(XpMenuItem.Check("大图标(G)", desktopIconSize >= 48, delegate { desktopIconSize = 48; Invalidate(); }));
+            list.Add(XpMenuItem.Check("小图标(N)", desktopIconSize <= 24, delegate { desktopIconSize = 24; Invalidate(); }));
+            list.Add(XpMenuItem.Check("平铺(T)", desktopIconSize == 32, delegate { desktopIconSize = 32; Invalidate(); }));
+            list.Add(XpMenuItem.SeparatorItem());
+            list.Add(XpMenuItem.Make("刷新(R)", IconKind.Undo, delegate { ReloadItems(); Invalidate(); }));
+            XpMenu.ShowAt(screen, list);
+        }
+
+        private void ShowArrangeMenu(Point screen)
+        {
+            List<XpMenuItem> list = new List<XpMenuItem>();
+            list.Add(XpMenuItem.Make("名称(N)", delegate { SortDesktopItems(0); }));
+            list.Add(XpMenuItem.Make("大小(S)", delegate { SortDesktopItems(1); }));
+            list.Add(XpMenuItem.Make("类型(T)", delegate { SortDesktopItems(2); }));
+            list.Add(XpMenuItem.Make("修改日期(D)", delegate { SortDesktopItems(3); }));
+            list.Add(XpMenuItem.SeparatorItem());
+            list.Add(XpMenuItem.Check("自动排列(A)", true, delegate { RebuildLayout(); Invalidate(); }));
+            XpMenu.ShowAt(screen, list);
+        }
+
+        private void SortDesktopItems(int mode)
+        {
+            List<DesktopItem> specials = new List<DesktopItem>();
+            List<DesktopItem> real = new List<DesktopItem>();
+            foreach (DesktopItem it in items) { if (it.IsReal) real.Add(it); else specials.Add(it); }
+            Comparison<DesktopItem> cmp = delegate(DesktopItem a, DesktopItem b)
+            {
+                try
+                {
+                    if (mode == 1)
+                    {
+                        long sa = File.Exists(a.Path) ? new FileInfo(a.Path).Length : 0, sb = File.Exists(b.Path) ? new FileInfo(b.Path).Length : 0;
+                        int c = sa.CompareTo(sb); if (c != 0) return c;
+                    }
+                    else if (mode == 2)
+                    {
+                        int c = string.Compare(Path.GetExtension(a.Path), Path.GetExtension(b.Path), StringComparison.OrdinalIgnoreCase); if (c != 0) return c;
+                    }
+                    else if (mode == 3)
+                    {
+                        DateTime da = File.Exists(a.Path) ? File.GetLastWriteTime(a.Path) : Directory.GetLastWriteTime(a.Path);
+                        DateTime db = File.Exists(b.Path) ? File.GetLastWriteTime(b.Path) : Directory.GetLastWriteTime(b.Path);
+                        int c = da.CompareTo(db); if (c != 0) return c;
+                    }
+                }
+                catch { }
+                return string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
+            };
+            real.Sort(cmp);
+            items.Clear();
+            items.AddRange(specials);
+            items.AddRange(real);
+            RebuildLayout();
+            Invalidate();
         }
 
         private void ShowItemContextMenu(int index, Point screen)

@@ -146,6 +146,7 @@ namespace LunaShell
                 XpMessageBox.Error(Core.Shell.GetDialogOwner(this), "访问此位置时出错：\r\n" + ex.Message, "Windows 资源管理器");
             }
             ApplySort();
+            if (currentPlace.Special == SpecialLocation.MyComputer) entries.Sort(delegate(ExplorerEntry a, ExplorerEntry b) { return string.Compare(a.FullPath, b.FullPath, StringComparison.OrdinalIgnoreCase); });
             fileView.SetView(viewMode);
             fileView.SetSort(sortColumn, sortAscending);
             fileView.ShowDriveGroups = currentPlace.Special == SpecialLocation.MyComputer;
