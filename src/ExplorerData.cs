@@ -33,6 +33,7 @@ namespace LunaShell
         public bool IsRecycle;
         public bool IsShortcut;
         public bool IsHidden;
+        public string GroupName = string.Empty;
         public IconKind OverrideIcon = IconKind.None;
         public Action<XpExplorerForm> Action;
         public object Tag;
@@ -152,7 +153,7 @@ namespace LunaShell
             {
                 switch (place.Special)
                 {
-                    case SpecialLocation.MyComputer: AddDrives(list); break;
+                    case SpecialLocation.MyComputer: AddMyComputer(list); break;
                     case SpecialLocation.MyDocuments:
                     case SpecialLocation.MyPictures:
                     case SpecialLocation.MyMusic:
@@ -168,6 +169,27 @@ namespace LunaShell
             }
             if (Directory.Exists(place.Path)) AddDirectoryEntries(list, place.Path, showHidden);
             return list;
+        }
+
+        private static void AddMyComputer(List<ExplorerEntry> list)
+        {
+            // XP My Computer starts with the two user-document folders, then groups the
+            // drives under "硬盘" and "有可移动存储的设备".
+            try
+            {
+                string shared = Environment.GetFolderPath(Environment.SpecialFolder.CommonDocuments);
+                string docs = GetSpecialFolderPath(SpecialLocation.MyDocuments);
+                if (Directory.Exists(shared))
+                {
+                    ExplorerEntry e = new ExplorerEntry(); e.Name = "共享文档"; e.FullPath = shared; e.TypeName = "文件夹"; e.IsDirectory = true; e.OverrideIcon = IconKind.Folder; e.GroupName = "此计算机上存储的文件"; list.Add(e);
+                }
+                if (Directory.Exists(docs))
+                {
+                    ExplorerEntry e = new ExplorerEntry(); e.Name = "我的文档"; e.FullPath = docs; e.TypeName = "文件夹"; e.IsDirectory = true; e.OverrideIcon = IconKind.MyDocuments; e.GroupName = "此计算机上存储的文件"; list.Add(e);
+                }
+            }
+            catch { }
+            AddDrives(list);
         }
 
         private static void AddDrives(List<ExplorerEntry> list)
@@ -200,6 +222,7 @@ namespace LunaShell
                     e.IsDrive = true;
                     e.Size = size;
                     e.OverrideIcon = d.DriveType == DriveType.CDRom ? IconKind.CdDrive : (d.DriveType == DriveType.Network ? IconKind.NetworkDrive : IconKind.Drive);
+                    e.GroupName = (d.DriveType == DriveType.CDRom || d.DriveType == DriveType.Removable) ? "有可移动存储的设备" : "硬盘";
                     e.Tag = d;
                     list.Add(e);
                 }

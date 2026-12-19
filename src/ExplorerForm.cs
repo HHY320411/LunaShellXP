@@ -145,8 +145,18 @@ namespace LunaShell
                 entries = new List<ExplorerEntry>();
                 XpMessageBox.Error(Core.Shell.GetDialogOwner(this), "访问此位置时出错：\r\n" + ex.Message, "Windows 资源管理器");
             }
-            ApplySort();
-            if (currentPlace.Special == SpecialLocation.MyComputer) entries.Sort(delegate(ExplorerEntry a, ExplorerEntry b) { return string.Compare(a.FullPath, b.FullPath, StringComparison.OrdinalIgnoreCase); });
+            if (currentPlace.Special == SpecialLocation.MyComputer)
+            {
+                // Preserve the original XP group order: user folders, hard disks, removable.
+                entries.Sort(delegate(ExplorerEntry a, ExplorerEntry b)
+                {
+                    int ga = a.GroupName == "此计算机上存储的文件" ? 0 : (a.GroupName == "硬盘" ? 1 : (a.GroupName == "有可移动存储的设备" ? 2 : 3));
+                    int gb = b.GroupName == "此计算机上存储的文件" ? 0 : (b.GroupName == "硬盘" ? 1 : (b.GroupName == "有可移动存储的设备" ? 2 : 3));
+                    if (ga != gb) return ga.CompareTo(gb);
+                    return string.Compare(a.FullPath, b.FullPath, StringComparison.OrdinalIgnoreCase);
+                });
+            }
+            else ApplySort();
             fileView.SetView(viewMode);
             fileView.SetSort(sortColumn, sortAscending);
             fileView.ShowDriveGroups = currentPlace.Special == SpecialLocation.MyComputer;
@@ -713,7 +723,9 @@ namespace LunaShell
                 else
                 {
                     details.DetailsTitle = "我的电脑";
-                    details.DetailsLines.Add(entries.Count.ToString() + " 个驱动器");
+                    int driveCount = 0;
+                    foreach (ExplorerEntry en in entries) if (en.IsDrive) driveCount++;
+                    details.DetailsLines.Add(driveCount.ToString() + " 个驱动器");
                     details.DetailsLines.Add("-");
                     details.DetailsLines.Add("双击驱动器可查看其中的文件和文件夹。");
                 }

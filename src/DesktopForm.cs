@@ -478,6 +478,7 @@ namespace LunaShell
         private void ShowNewMenu(Point screen)
         {
             List<XpMenuItem> sub = new List<XpMenuItem>();
+            sub.Add(XpMenuItem.Make("快捷方式(S)", IconKind.Shortcut, CreateShortcutFromSelection));
             sub.Add(XpMenuItem.Make("文件夹(F)", IconKind.Folder, CreateNewFolder));
             sub.Add(XpMenuItem.Make("文本文档(T)", IconKind.TextFile, CreateNewTextDocument));
             Point p = screen;
@@ -500,6 +501,14 @@ namespace LunaShell
             });
             paste.Enabled = Core.Clipboard.HasFiles;
             list.Add(paste);
+            XpMenuItem pasteLink = XpMenuItem.Make("粘贴快捷方式(S)", IconKind.Shortcut, delegate
+            {
+                if (Core.Clipboard.Paths.Count == 0) return;
+                string target = Core.Clipboard.Paths[0];
+                if (CreateShortcutFile(target, Path.GetFileNameWithoutExtension(target.TrimEnd('\\')) + " 的快捷方式")) { ReloadItems(); Invalidate(); }
+            });
+            pasteLink.Enabled = Core.Clipboard.HasFiles;
+            list.Add(pasteLink);
             list.Add(XpMenuItem.SeparatorItem());
             list.Add(XpMenuItem.Make("新建(W)", delegate { ShowNewMenu(subPoint); }));
             list.Add(XpMenuItem.SeparatorItem());
@@ -576,6 +585,7 @@ namespace LunaShell
             {
                 string path = it.Path;
                 list.Add(XpMenuItem.Make("打开(O)", delegate { ActivateItem(index); }));
+                if (it.IsReal) list.Add(XpMenuItem.Make("创建快捷方式(S)", IconKind.Shortcut, CreateShortcutFromSelection));
                 if (!it.IsDirectory && ShellIcons.IsTextExtension(Path.GetExtension(path))) list.Add(XpMenuItem.Make("用记事本打开", IconKind.Notepad, delegate { Core.Shell.OpenNotepad(path); }));
                 if (!it.IsDirectory && ShellIcons.IsImageExtension(Path.GetExtension(path))) list.Add(XpMenuItem.Make("用图片查看器打开", IconKind.ImageFile, delegate { Core.Shell.OpenImageViewer(path); }));
                 list.Add(XpMenuItem.SeparatorItem());
@@ -619,6 +629,44 @@ namespace LunaShell
                 }
             }
             XpMenu.ShowAt(screen, list);
+        }
+
+        private void CreateShortcutFromSelection()
+        {
+            if (selectedIndex < 0 || selectedIndex >= items.Count || !items[selectedIndex].IsReal)
+            {
+                XpMessageBox.Info(Core.Shell.GetDialogOwner(Core.Shell.Taskbar), "请先选择一个桌面项目，然后再创建快捷方式。", "创建快捷方式");
+                return;
+            }
+            string target = items[selectedIndex].Path;
+            if (CreateShortcutFile(target, Path.GetFileNameWithoutExtension(target.TrimEnd('\\')) + " 的快捷方式"))
+            {
+                ReloadItems(); Invalidate();
+            }
+        }
+
+        private bool CreateShortcutFile(string target, string baseName)
+        {
+            try
+            {
+                string dir = DesktopDirectory;
+                Directory.CreateDirectory(dir);
+                string lnk = FileOps.EnsureUniqueName(dir, baseName, ".lnk");
+                Type t = Type.GetTypeFromProgID("WScript.Shell");
+                if (t == null) throw new InvalidOperationException("WScript.Shell 不可用");
+                object sh = Activator.CreateInstance(t);
+                object sc = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+                Type st = sc.GetType();
+                st.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { target });
+                try { st.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { Directory.Exists(target) ? target : Path.GetDirectoryName(target) }); } catch { }
+                st.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, sc, new object[0]);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                XpMessageBox.Error(Core.Shell.GetDialogOwner(Core.Shell.Taskbar), "无法创建快捷方式：\r\n" + ex.Message, "创建快捷方式");
+                return false;
+            }
         }
 
         protected override void WndProc(ref Message m)

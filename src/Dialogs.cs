@@ -289,7 +289,7 @@ namespace LunaShell
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.DrawImage(XpIcons.Get(IconKind.WindowsFlag, 54), 20, 19, 54, 54);
             DialogPaint.Text(g, "LunaShell XP", Theme.FontBigTitle, Color.White, 88, 15, Body.Width - 110, 32, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "Windows XP 经典桌面外壳  ·  版本 1.1.5", Theme.FontUi, Color.FromArgb(230, 235, 246, 255), 90, 52, Body.Width - 110, 22, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "Windows XP 经典桌面外壳  ·  版本 1.1.6", Theme.FontUi, Color.FromArgb(230, 235, 246, 255), 90, 52, Body.Width - 110, 22, StringAlignment.Near, StringAlignment.Center);
 
             DialogPaint.Text(g, "把 Windows 11 的桌面、任务栏和文件管理体验，重新带回 Windows XP Luna 的经典年代。", Theme.FontUi, Theme.ControlText, 24, 108, Body.Width - 48, 36, StringAlignment.Near, StringAlignment.Near);
 
@@ -301,7 +301,7 @@ namespace LunaShell
             string[] leftLines = new string[] {
                 "操作系统:  Windows 11 (64 位)",
                 "版本:  " + Environment.OSVersion.Version.ToString(),
-                "外壳版本:  LunaShell XP 1.1.5",
+                "外壳版本:  LunaShell XP 1.1.6",
                 "运行环境:  .NET Framework 4.8",
                 "屏幕分辨率:  " + Screen.PrimaryScreen.Bounds.Width + " × " + Screen.PrimaryScreen.Bounds.Height,
                 "主题:  Windows XP Luna 蓝",
@@ -454,7 +454,7 @@ namespace LunaShell
                 "- 该脚本先通过内部退出事件请求 LunaShell XP 正常退出；若 5 秒内没有响应，会结束 LunaShellXP.exe，并按 Windows 11 真实任务栏的位置恢复工作区与任务栏。",
                 "- 也可以在命令行执行 dist\\LunaShellXP.exe --restore-windows11，作用相同。"));
             topics.Add(new HelpTopic("关于本软件", IconKind.WindowsFlag,
-                "##LunaShell XP 1.1.5",
+                "##LunaShell XP 1.1.6",
                 "一个使用 C# 和 .NET Framework 4.8 编写的 Windows XP Luna 风格桌面外壳，无需安装、无需管理员权限，也不依赖网络。",
                 "- 核心：桌面接管、任务栏、开始菜单、Luna 窗口与菜单控件。",
                 "- 应用：Windows 资源管理器、记事本、图片查看器、计算器、搜索、运行、显示属性、系统属性、日期和时间、帮助和支持。",
@@ -614,7 +614,7 @@ namespace LunaShell
             int x = 122, y = 54;
             DialogPaint.Text(g, "系统:", Theme.FontUiBold, Theme.ControlText, x, y, 80, 20, StringAlignment.Near, StringAlignment.Center);
             DialogPaint.Text(g, "Microsoft Windows 11 家庭中文版", Theme.FontUi, Theme.ControlText, x, y + 18, 312, 20, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "版本 " + Environment.OSVersion.Version.ToString() + "  ·  LunaShell XP 1.1.5", Theme.FontUi, Theme.ControlText, x, y + 37, 320, 20, StringAlignment.Near, StringAlignment.Center);
+            DialogPaint.Text(g, "版本 " + Environment.OSVersion.Version.ToString() + "  ·  LunaShell XP 1.1.6", Theme.FontUi, Theme.ControlText, x, y + 37, 320, 20, StringAlignment.Near, StringAlignment.Center);
             DialogPaint.Text(g, "LunaShell XP 经典桌面外壳正在运行。", Theme.FontUi, Theme.ControlText, x, y + 57, 320, 20, StringAlignment.Near, StringAlignment.Center);
             using (Pen sep = new Pen(Color.FromArgb(198, 195, 182))) g.DrawLine(sep, 38, 138, 438, 138);
             DialogPaint.Text(g, "注册到:", Theme.FontUiBold, Theme.ControlText, 38, 150, 80, 20, StringAlignment.Near, StringAlignment.Center);
@@ -693,146 +693,6 @@ namespace LunaShell
     // ======================================================================
     // Date and time
     // ======================================================================
-    internal class XpDateTimeDialog : XpWindowForm
-    {
-        private readonly Timer timer;
-        private readonly XpButton settingsButton;
-        private readonly XpButton okButton;
-
-        public XpDateTimeDialog()
-        {
-            IsDialogWindow = true;
-            WindowIconKind = IconKind.Clock;
-            Text = "日期和时间 属性";
-            SetFixedSize(438, 528);
-            settingsButton = new XpButton();
-            settingsButton.Text = "打开 XP 控制面板...";
-            settingsButton.Size = new Size(180, 24);
-            settingsButton.Location = new Point(20, Body.Height - 68);
-            settingsButton.BackColor = Theme.WindowBg;
-            settingsButton.Click += delegate
-            {
-                DialogResult = DialogResult.Cancel;
-                Close();
-                Core.Shell.Taskbar.BeginInvoke((Action)(delegate { Core.Shell.OpenExplorerSpecial(SpecialLocation.ControlPanel); }));
-            };
-            Body.Controls.Add(settingsButton);
-            okButton = new XpButton();
-            okButton.Text = "确定"; okButton.Size = new Size(82, 24); okButton.Location = new Point(Body.Width - 94, Body.Height - 34); okButton.BackColor = Theme.WindowBg; okButton.IsDefault = true; okButton.DialogResult = DialogResult.OK;
-            Body.Controls.Add(okButton);
-            AcceptButton = okButton; CancelButton = okButton;
-            Body.Paint += delegate(object s, PaintEventArgs e) { PaintDialog(e.Graphics); };
-            timer = new Timer();
-            timer.Interval = 500;
-            timer.Tick += delegate { Body.Invalidate(new Rectangle(14, 56, Body.Width - 28, 150)); };
-            timer.Start();
-            FormClosed += delegate { timer.Stop(); timer.Dispose(); };
-        }
-
-        private void PaintDialog(Graphics g)
-        {
-            Theme.ConfigureGraphics(g);
-            g.Clear(Theme.WindowBg);
-            int w = Body.Width;
-            DialogPaint.Text(g, "日期和时间", Theme.FontHeading, Color.FromArgb(20, 70, 155), 18, 10, 300, 22, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "查看当前系统的日期、时间和时区。", Theme.FontSmall, Color.FromArgb(87, 94, 108), 18, 31, 380, 18, StringAlignment.Near, StringAlignment.Center);
-            Rectangle card = new Rectangle(14, 56, w - 28, 146);
-            using (GraphicsPath p = Theme.RoundRect(new RectangleF(card.X, card.Y, card.Width, card.Height), 5f))
-            {
-                using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(card.X, card.Y, card.Width, card.Height + 1), Color.White, Color.FromArgb(245, 249, 255), LinearGradientMode.Vertical)) g.FillPath(b, p);
-                using (Pen pen = new Pen(Color.FromArgb(188, 203, 225))) g.DrawPath(pen, p);
-            }
-            DateTime now = DateTime.Now;
-            DrawClockFace(g, new Rectangle(30, 72, 116, 116), now);
-            int x = 168;
-            DialogPaint.Text(g, "当前时间", Theme.FontSmall, Color.FromArgb(100, 109, 125), x, 72, 220, 18, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, now.ToString("HH:mm:ss"), new Font("Tahoma", 14f, FontStyle.Bold), Color.Black, x, 92, 240, 28, StringAlignment.Near, StringAlignment.Center);
-            DateTimeFormatInfo dfi = CultureInfo.GetCultureInfo("zh-CN").DateTimeFormat;
-            DialogPaint.Text(g, now.ToString("yyyy年M月d日") + "  " + dfi.GetDayName(now.DayOfWeek), Theme.FontUiBold, Theme.ControlText, x, 128, 244, 22, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "时区: 中国标准时间 (UTC+08:00)", Theme.FontSmall, Color.FromArgb(75, 84, 100), x, 153, 244, 18, StringAlignment.Near, StringAlignment.Center);
-            DialogPaint.Text(g, "系统时间由 Windows 11 提供，只读显示。", Theme.FontSmall, Color.FromArgb(118, 124, 136), x, 173, 244, 18, StringAlignment.Near, StringAlignment.Center);
-
-            Rectangle cal = new Rectangle(14, 214, w - 28, 196);
-            using (GraphicsPath p = Theme.RoundRect(new RectangleF(cal.X, cal.Y, cal.Width, cal.Height), 5f))
-            {
-                using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(cal.X, cal.Y, cal.Width, cal.Height + 1), Color.White, Color.FromArgb(246, 249, 254), LinearGradientMode.Vertical)) g.FillPath(b, p);
-                using (Pen pen = new Pen(Color.FromArgb(188, 203, 225))) g.DrawPath(pen, p);
-            }
-            DialogPaint.Text(g, now.ToString("yyyy年M月"), Theme.FontUiBold, Color.FromArgb(20, 70, 155), 30, 222, 200, 24, StringAlignment.Near, StringAlignment.Center);
-            Rectangle todayRect = new Rectangle(w - 120, 223, 90, 22);
-            using (SolidBrush tb = new SolidBrush(Color.FromArgb(225, 237, 253))) { using (GraphicsPath tp = Theme.RoundRect(new RectangleF(todayRect.X, todayRect.Y, todayRect.Width, todayRect.Height), 4f)) g.FillPath(tb, tp); }
-            DialogPaint.Text(g, "今天  " + now.ToString("M月d日"), Theme.FontSmall, Color.FromArgb(22, 77, 166), todayRect.X, todayRect.Y, todayRect.Width, todayRect.Height, StringAlignment.Center, StringAlignment.Center);
-            string[] week = new string[] { "日", "一", "二", "三", "四", "五", "六" };
-            int gridX = 28, gridY = 252, colW = (w - 56) / 7, rowH = 24;
-            for (int c = 0; c < 7; c++)
-            {
-                Color wc = c == 0 || c == 6 ? Color.FromArgb(184, 62, 48) : Color.FromArgb(74, 87, 108);
-                DialogPaint.Text(g, week[c], Theme.FontSmall, wc, gridX + c * colW, gridY, colW, 20, StringAlignment.Center, StringAlignment.Center);
-            }
-            using (Pen sep = new Pen(Color.FromArgb(218, 226, 238))) g.DrawLine(sep, gridX, gridY + 22, w - 28, gridY + 22);
-            DateTime first = new DateTime(now.Year, now.Month, 1);
-            int offset = (int)first.DayOfWeek;
-            int days = DateTime.DaysInMonth(now.Year, now.Month);
-            for (int d = 1; d <= days; d++)
-            {
-                int idx = offset + d - 1;
-                int col = idx % 7, row = idx / 7;
-                Rectangle dr = new Rectangle(gridX + col * colW + (colW - 26) / 2, gridY + 27 + row * rowH, 26, 21);
-                bool isToday = d == now.Day;
-                if (isToday)
-                {
-                    using (GraphicsPath tp = Theme.RoundRect(new RectangleF(dr.X, dr.Y, dr.Width, dr.Height), 4f))
-                    {
-                        using (SolidBrush tb = new SolidBrush(Color.FromArgb(245, 245, 240))) g.FillPath(tb, tp);
-                        using (Pen tpen = new Pen(Color.FromArgb(180, 178, 168))) g.DrawPath(tpen, tp);
-                    }
-                }
-                Color dc = isToday ? Color.FromArgb(186, 40, 30) : (col == 0 || col == 6 ? Color.FromArgb(170, 67, 54) : Theme.ControlText);
-                DialogPaint.Text(g, d.ToString(), isToday ? Theme.FontUiBold : Theme.FontUi, dc, dr.X, dr.Y, dr.Width, dr.Height, StringAlignment.Center, StringAlignment.Center);
-                if (isToday) using (Pen circle = new Pen(Color.FromArgb(196, 48, 35), 1.2f)) g.DrawEllipse(circle, dr.X - 2, dr.Y, dr.Width + 4, dr.Height);
-            }
-            DialogPaint.Text(g, "LunaShell XP 不会更改 Windows 系统时间。", Theme.FontSmall, Color.FromArgb(118, 124, 136), 20, Body.Height - 88, 390, 18, StringAlignment.Near, StringAlignment.Center);
-        }
-
-        private static void DrawClockFace(Graphics g, Rectangle r, DateTime now)
-        {
-            Rectangle shadow = new Rectangle(r.X + 2, r.Y + 4, r.Width, r.Height);
-            using (SolidBrush sb = new SolidBrush(Color.FromArgb(28, 0, 0, 0))) g.FillEllipse(sb, shadow);
-            using (GraphicsPath rim = new GraphicsPath())
-            {
-                rim.AddEllipse(r);
-                using (LinearGradientBrush b = new LinearGradientBrush(r, Color.FromArgb(247, 250, 255), Color.FromArgb(90, 125, 176), 45f)) g.FillPath(b, rim);
-                using (Pen p = new Pen(Color.FromArgb(42, 67, 106), 1.8f)) g.DrawPath(p, rim);
-            }
-            Rectangle face = new Rectangle(r.X + 7, r.Y + 7, r.Width - 14, r.Height - 14);
-            using (GraphicsPath fp = new GraphicsPath())
-            {
-                fp.AddEllipse(face);
-                using (LinearGradientBrush b = new LinearGradientBrush(face, Color.White, Color.FromArgb(215, 230, 247), LinearGradientMode.Vertical)) g.FillPath(b, fp);
-                using (Pen p = new Pen(Color.FromArgb(77, 101, 140), 1.2f)) g.DrawPath(p, fp);
-                g.SetClip(fp);
-                using (LinearGradientBrush gl = new LinearGradientBrush(new Rectangle(face.X, face.Y, face.Width, face.Height / 2), Color.FromArgb(120, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical)) g.FillEllipse(gl, face.X, face.Y - 4, face.Width, face.Height / 2 + 6);
-                g.ResetClip();
-            }
-            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
-            float radius = face.Width / 2f;
-            using (Pen tick = new Pen(Color.FromArgb(42, 59, 90), 1.6f))
-                for (int i = 0; i < 12; i++)
-                {
-                    double a = i * Math.PI / 6;
-                    float inner = i % 3 == 0 ? radius - 10 : radius - 7;
-                    g.DrawLine(tick, cx + (float)Math.Cos(a) * inner, cy + (float)Math.Sin(a) * inner, cx + (float)Math.Cos(a) * (radius - 3), cy + (float)Math.Sin(a) * (radius - 3));
-                }
-            double ha = ((now.Hour % 12) + now.Minute / 60.0) * Math.PI / 6 - Math.PI / 2;
-            double ma = (now.Minute + now.Second / 60.0) * Math.PI / 30 - Math.PI / 2;
-            double sa = now.Second * Math.PI / 30 - Math.PI / 2;
-            using (Pen hp = new Pen(Color.FromArgb(25, 48, 86), 4f)) { hp.StartCap = LineCap.Round; hp.EndCap = LineCap.Round; g.DrawLine(hp, cx, cy, cx + (float)Math.Cos(ha) * radius * 0.46f, cy + (float)Math.Sin(ha) * radius * 0.46f); }
-            using (Pen mp = new Pen(Color.FromArgb(35, 65, 110), 2.8f)) { mp.StartCap = LineCap.Round; mp.EndCap = LineCap.Round; g.DrawLine(mp, cx, cy, cx + (float)Math.Cos(ma) * radius * 0.68f, cy + (float)Math.Sin(ma) * radius * 0.68f); }
-            using (Pen sp = new Pen(Color.FromArgb(213, 78, 44), 1.4f)) { sp.StartCap = LineCap.Round; sp.EndCap = LineCap.Round; g.DrawLine(sp, cx - (float)Math.Cos(sa) * 6, cy - (float)Math.Sin(sa) * 6, cx + (float)Math.Cos(sa) * radius * 0.76f, cy + (float)Math.Sin(sa) * radius * 0.76f); }
-            using (SolidBrush cb = new SolidBrush(Color.FromArgb(230, 143, 28))) g.FillEllipse(cb, cx - 3.5f, cy - 3.5f, 7, 7);
-        }
-    }
-
     // ======================================================================
     // File / folder / drive properties
     // ======================================================================

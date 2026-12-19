@@ -81,6 +81,30 @@ namespace LunaShell
         }
         // XP My Computer's tile view leaves room for the "硬盘" group heading.
         private int IconTop { get { return showDriveGroups && mode == FileListViewMode.Icons ? 30 : 6; } }
+        private int[] groupX = new int[0];
+        private int[] groupY = new int[0];
+        private readonly List<int> groupHeaderY = new List<int>();
+        private readonly List<string> groupHeaderText = new List<string>();
+        private int groupBottom;
+
+        private void RebuildGroupLayout()
+        {
+            int cols = IconColumns;
+            groupX = new int[entries.Count]; groupY = new int[entries.Count];
+            groupHeaderY.Clear(); groupHeaderText.Clear();
+            int y = 6, i = 0;
+            while (i < entries.Count)
+            {
+                string title = entries[i].GroupName ?? string.Empty;
+                groupHeaderY.Add(y); groupHeaderText.Add(title); y += 24;
+                int start = i;
+                while (i < entries.Count && (entries[i].GroupName ?? string.Empty) == title) i++;
+                int n = i - start;
+                for (int j = 0; j < n; j++) { groupX[start + j] = 6 + (j % cols) * CellW; groupY[start + j] = y + (j / cols) * CellH; }
+                y += ((n + cols - 1) / cols) * CellH;
+            }
+            groupBottom = y + 10;
+        }
 
         public FileListView()
         {
@@ -105,6 +129,7 @@ namespace LunaShell
             get
             {
                 if (mode == FileListViewMode.Details) return entries.Count * RowH + 4;
+                if (showDriveGroups) { RebuildGroupLayout(); return groupBottom; }
                 int rows = (entries.Count + IconColumns - 1) / IconColumns;
                 return rows * CellH + 10 + (showDriveGroups ? 24 : 0);
             }
@@ -251,6 +276,13 @@ namespace LunaShell
                 int idx = (p.Y - HeaderH + sy) / RowH;
                 return (idx >= 0 && idx < entries.Count) ? idx : -1;
             }
+            if (showDriveGroups)
+            {
+                RebuildGroupLayout();
+                for (int k = 0; k < entries.Count; k++)
+                    if (p.X >= groupX[k] && p.X < groupX[k] + CellW - 4 && p.Y >= groupY[k] - sy && p.Y < groupY[k] + CellH - 4 - sy) return k;
+                return -1;
+            }
             int cols = IconColumns;
             if (p.X < 6) return -1;
             int col = (p.X - 6) / CellW;
@@ -297,6 +329,14 @@ namespace LunaShell
             }
             else
             {
+                if (showDriveGroups)
+                {
+                    RebuildGroupLayout();
+                    int gt = groupY[index], gb = gt + CellH;
+                    if (gt < sy + 4) sy = gt - 4;
+                    else if (gb > sy + Height) sy = gb - Height;
+                    SetScroll(sy); return;
+                }
                 int cols = IconColumns;
                 int row = index / cols;
                 int top = IconTop + row * CellH;
@@ -330,18 +370,22 @@ namespace LunaShell
         {
             int cols = IconColumns;
             int sy = ScrollOffset;
-            int firstRow = Math.Max(0, (sy - IconTop) / CellH);
-            int lastRow = Math.Min((entries.Count + cols - 1) / cols, (sy + Height - IconTop) / CellH + 2);
+            int firstRow = showDriveGroups ? 0 : Math.Max(0, (sy - IconTop) / CellH);
+            int lastRow = showDriveGroups ? (entries.Count + cols - 1) / cols : Math.Min((entries.Count + cols - 1) / cols, (sy + Height - IconTop) / CellH + 2);
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             if (showDriveGroups)
             {
-                int headingY = 6 - sy;
-                const string heading = "硬盘";
-                using (SolidBrush hb = new SolidBrush(Color.FromArgb(0, 47, 121)))
-                    g.DrawString(heading, Theme.FontUiBold, hb, 10f, (float)headingY);
-                int lineX = 10 + (int)Math.Ceiling(g.MeasureString(heading, Theme.FontUiBold).Width) + 8;
-                if (lineX < Width - 24)
-                    using (Pen hp = new Pen(Color.FromArgb(203, 216, 236))) g.DrawLine(hp, lineX, headingY + 11, Width - 21, headingY + 11);
+                RebuildGroupLayout();
+                for (int gi = 0; gi < groupHeaderText.Count; gi++)
+                {
+                    int headingY = groupHeaderY[gi] - sy;
+                    string heading = groupHeaderText[gi];
+                    using (SolidBrush hb = new SolidBrush(Color.FromArgb(0, 47, 121)))
+                        g.DrawString(heading, Theme.FontUiBold, hb, 10f, (float)headingY);
+                    int lineX = 10 + (int)Math.Ceiling(g.MeasureString(heading, Theme.FontUiBold).Width) + 8;
+                    if (lineX < Width - 24)
+                        using (Pen hp = new Pen(Color.FromArgb(203, 216, 236))) g.DrawLine(hp, lineX, headingY + 11, Width - 21, headingY + 11);
+                }
             }
             for (int row = firstRow; row < lastRow; row++)
             {
@@ -349,8 +393,8 @@ namespace LunaShell
                 {
                     int idx = row * cols + col;
                     if (idx >= entries.Count) break;
-                    int x = 6 + col * CellW;
-                    int y = IconTop + row * CellH - sy;
+                    int x = showDriveGroups ? groupX[idx] : 6 + col * CellW;
+                    int y = (showDriveGroups ? groupY[idx] : IconTop + row * CellH) - sy;
                     ExplorerEntry ent = entries[idx];
                     bool sel = selected.Contains(idx);
                     bool focus = idx == focusedIndex;
