@@ -202,10 +202,12 @@ namespace LunaShell
                 bool hot = (i == hoverIndex) && it.Enabled;
                 if (hot)
                 {
-                    Rectangle r = new Rectangle(Gutter, li.Bounds.Y, Width - Gutter - 1, li.Bounds.Height);
-                    using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(r.X, r.Y, r.Width, r.Height + 1), Color.FromArgb(49, 106, 197), Color.FromArgb(82, 140, 230), LinearGradientMode.Vertical))
-                        g.FillRectangle(b, r);
-                    using (Pen bp = new Pen(Color.FromArgb(47, 97, 179))) g.DrawRectangle(bp, r.X, r.Y, r.Width - 1, r.Height - 1);
+                    // Authentic XP Luna menu selection: solid #316AC5 across the whole item
+                    // row (including the icon gutter), not a gradient pill limited to the
+                    // text area. This is also what the XP CSS reference records.
+                    Rectangle r = new Rectangle(2, li.Bounds.Y, Width - 4, li.Bounds.Height);
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(49, 106, 197))) g.FillRectangle(b, r);
+                    using (Pen bp = new Pen(Color.FromArgb(42, 92, 179))) g.DrawRectangle(bp, r.X, r.Y, r.Width - 1, r.Height - 1);
                 }
                 Color textColor = it.Enabled ? (hot ? Color.White : Theme.ControlText) : Theme.ButtonTextDisabled;
                 if (it.Checked)

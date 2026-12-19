@@ -25,7 +25,7 @@ namespace LunaShell
         public static readonly Color SelectionHover = Color.FromArgb(69, 126, 219);
         public static readonly Color MenuBg = Color.FromArgb(248, 247, 242);
         public static readonly Color MenuGutter = Color.FromArgb(236, 233, 222);
-        public static readonly Color MenuBorder = Color.FromArgb(128, 128, 120);
+        public static readonly Color MenuBorder = Color.FromArgb(172, 168, 153);
         public static readonly Color ButtonTextDisabled = Color.FromArgb(150, 150, 145);
 
         // Mutable so EnsureFontsAlive can recreate a shared font if a disposed WinForms

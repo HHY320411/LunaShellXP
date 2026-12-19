@@ -34,6 +34,9 @@ namespace LunaShell
         private int mouseDownIndex = -1;
         private Point mouseDownPoint;
         private bool rightButtonDown;
+        private bool marqueeSelecting;
+        private Point marqueeStart;
+        private Rectangle marqueeRect;
         private const int CellW = 82;
         private const int CellH = 82;
         private const int MarginX = 8;
@@ -197,22 +200,9 @@ namespace LunaShell
                 bool hover = i == hoverIndex && !selected;
                 Rectangle ir = IconRect(i);
                 Rectangle lr = LabelRect(i);
-                if (selected)
-                {
-                    using (GraphicsPath p = Theme.RoundRect(new RectangleF(ir.X - 5, ir.Y - 4, ir.Width + 10, ir.Height + 8), 4f))
-                    {
-                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(85, 49, 106, 197))) g.FillPath(sb, p);
-                        using (Pen pen = new Pen(Color.FromArgb(195, 135, 187, 255), 1.3f)) g.DrawPath(pen, p);
-                    }
-                }
-                else if (hover)
-                {
-                    using (GraphicsPath p = Theme.RoundRect(new RectangleF(ir.X - 5, ir.Y - 4, ir.Width + 10, ir.Height + 8), 4f))
-                    {
-                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(25, 255, 255, 255))) g.FillPath(sb, p);
-                        using (Pen pen = new Pen(Color.FromArgb(75, 255, 255, 255), 1.2f)) g.DrawPath(pen, p);
-                    }
-                }
+                // Windows XP Luna selection is applied to the caption; the old hand-drawn
+                // rounded blue block behind the icon (and white hover block) was a modern
+                // Windows 7-style effect and made the desktop look wrong.
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 if (it.IsSpecial)
                 {
@@ -249,9 +239,10 @@ namespace LunaShell
                     sf.FormatFlags = 0;
                     if (selected)
                     {
-                        Rectangle bg = new Rectangle(lr.X + 2, lr.Y, lr.Width - 4, Math.Min(lr.Height, 34));
-                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(225, 11, 72, 186))) g.FillRectangle(sb, bg);
+                        Rectangle bg = new Rectangle(lr.X + 2, lr.Y, lr.Width - 4, Math.Min(lr.Height, 32));
+                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(49, 106, 197))) g.FillRectangle(sb, bg);
                         using (SolidBrush tb = new SolidBrush(Color.White)) g.DrawString(it.Name, Theme.FontDesktop, tb, new RectangleF(lr.X, lr.Y + 1, lr.Width, lr.Height), sf);
+                        ControlPaint.DrawFocusRectangle(g, new Rectangle(bg.X + 1, bg.Y + 1, bg.Width - 2, bg.Height - 2), Color.White, Color.FromArgb(49, 106, 197));
                     }
                     else
                     {
@@ -261,6 +252,12 @@ namespace LunaShell
                             g.DrawString(it.Name, Theme.FontDesktop, tb, new RectangleF(lr.X, lr.Y + 1, lr.Width, lr.Height), sf);
                     }
                 }
+            }
+            // Classic XP translucent drag-selection rectangle.
+            if (marqueeSelecting && marqueeRect.Width > 1 && marqueeRect.Height > 1)
+            {
+                using (SolidBrush fill = new SolidBrush(Color.FromArgb(58, 49, 106, 197))) g.FillRectangle(fill, marqueeRect);
+                using (Pen border = new Pen(Color.FromArgb(49, 106, 197), 1f)) g.DrawRectangle(border, marqueeRect.X, marqueeRect.Y, marqueeRect.Width - 1, marqueeRect.Height - 1);
             }
         }
 
@@ -283,8 +280,16 @@ namespace LunaShell
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (marqueeSelecting)
+            {
+                marqueeRect = Rectangle.FromLTRB(
+                    Math.Min(marqueeStart.X, e.X), Math.Min(marqueeStart.Y, e.Y),
+                    Math.Max(marqueeStart.X, e.X), Math.Max(marqueeStart.Y, e.Y));
+                Invalidate();
+                return;
+            }
             int hit = ItemAt(e.Location);
-            if (hit != hoverIndex) { hoverIndex = hit; Invalidate(); Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default; }
+            if (hit != hoverIndex) { hoverIndex = hit; Invalidate(); Cursor = Cursors.Default; }
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -304,6 +309,17 @@ namespace LunaShell
             rightButtonDown = e.Button == MouseButtons.Right;
             if (e.Button == MouseButtons.Left)
             {
+                if (hit < 0)
+                {
+                    // Start an XP translucent selection marquee on empty desktop.
+                    marqueeSelecting = true;
+                    marqueeStart = e.Location;
+                    marqueeRect = Rectangle.Empty;
+                    selectedIndex = -1;
+                    hoverIndex = -1;
+                    Invalidate();
+                    return;
+                }
                 if (hit != selectedIndex) { selectedIndex = hit; Invalidate(); }
             }
             else if (e.Button == MouseButtons.Right)
@@ -315,6 +331,20 @@ namespace LunaShell
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (e.Button == MouseButtons.Left && marqueeSelecting)
+            {
+                marqueeSelecting = false;
+                int newlySelected = -1;
+                if (marqueeRect.Width > 3 || marqueeRect.Height > 3)
+                {
+                    for (int i = 0; i < items.Count && i < cells.Count; i++)
+                        if (cells[i].IntersectsWith(marqueeRect)) newlySelected = i;
+                }
+                if (newlySelected >= 0) selectedIndex = newlySelected;
+                marqueeRect = Rectangle.Empty;
+                Invalidate();
+                return;
+            }
             if (e.Button == MouseButtons.Right)
             {
                 int hit = ItemAt(e.Location);
